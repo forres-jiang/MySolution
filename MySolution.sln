@@ -11,9 +11,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "05My.XXX.Infrastructure", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "01My.XXX.APIs", "My.XXX.APIs\01My.XXX.APIs.csproj", "{9D30F21A-CE4C-4D1E-9D9A-6E3251132368}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "06My.XXX.UnitTests", "My.XXX.UnitTests\06My.XXX.UnitTests.csproj", "{12B334B3-15F8-449D-BBDE-909F4A8D1F60}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "My.XXX.UnitTests", "My.XXX.UnitTests\My.XXX.UnitTests.csproj", "{12B334B3-15F8-449D-BBDE-909F4A8D1F60}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "07My.XXX.IntegrationTests", "My.XXX.IntegrationTests\07My.XXX.IntegrationTests.csproj", "{6D01C9B3-D905-4E0F-92F6-022D4DF3CC38}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "My.XXX.IntegrationTests", "My.XXX.IntegrationTests\My.XXX.IntegrationTests.csproj", "{6D01C9B3-D905-4E0F-92F6-022D4DF3CC38}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{1BAA252E-7397-4DFB-8F16-70A973557F26}"
 	ProjectSection(SolutionItems) = preProject
@@ -34,6 +34,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "08My.XXX.ServiceDefaults", "My.XXX.ServiceDefaults\08My.XXX.ServiceDefaults.csproj", "{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "09My.XXX.AppHost", "My.XXX.AppHost\09My.XXX.AppHost.csproj", "{B2C3D4E5-F6A7-4B8C-9D0E-1F2A3B4C5D6E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{D056A7BA-EC58-477E-9A3B-26DEC4024324}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -156,6 +158,10 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{12B334B3-15F8-449D-BBDE-909F4A8D1F60} = {D056A7BA-EC58-477E-9A3B-26DEC4024324}
+		{6D01C9B3-D905-4E0F-92F6-022D4DF3CC38} = {D056A7BA-EC58-477E-9A3B-26DEC4024324}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {252FD084-6F64-49C6-9838-4997334842F5}
