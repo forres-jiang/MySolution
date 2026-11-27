@@ -1,3 +1,9 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using My.XXX.ServiceDefaults;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
 using My.XXX.Application.Authorization.Ports;
 using My.XXX.Infrastructure;
 using My.XXX.Infrastructure.Caching;
@@ -18,21 +24,26 @@ public sealed class OptionalDependencyTests
     [TestMethod]
     public async Task RedisFailureDegradesDiagnosticsWithoutFailingReadiness()
     {
-        var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddSingleton(DispatchProxy.Create<IConnectionMultiplexer, UnavailableRedisConnection>());
-        services.AddHealthChecks().AddCheck("database", () => HealthCheckResult.Healthy(), tags: new[] { "ready" });
-        services.AddRedisHealthChecks();
-        using var provider = services.BuildServiceProvider();
-        var health = provider.GetRequiredService<HealthCheckService>();
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.AddServiceDefaults();
+        builder.Services.AddSingleton(DispatchProxy.Create<IConnectionMultiplexer, UnavailableRedisConnection>());
+        var databaseStatus = HealthCheckResult.Healthy();
+        builder.Services.AddHealthChecks().AddCheck("database", () => databaseStatus, tags: ["ready"]);
+        builder.Services.AddRedisHealthChecks();
+        await using var app = builder.Build();
+        app.MapDefaultEndpoints();
+        await app.StartAsync();
+        using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
 
-        var readiness = await health.CheckHealthAsync(registration => registration.Tags.Contains("ready"));
-        Assert.AreEqual(HealthStatus.Healthy, readiness.Status);
-        Assert.IsFalse(readiness.Entries.ContainsKey("redis"));
+        Assert.AreEqual("Healthy", await client.GetStringAsync("/ready"));
+        Assert.AreEqual("Degraded", await client.GetStringAsync("/health"));
 
-        var diagnostics = await health.CheckHealthAsync();
-        Assert.AreEqual(HealthStatus.Degraded, diagnostics.Status);
-        Assert.AreEqual(HealthStatus.Degraded, diagnostics.Entries["redis"].Status);
+        databaseStatus = HealthCheckResult.Unhealthy();
+        using var readiness = await client.GetAsync("/ready");
+        Assert.AreEqual(HttpStatusCode.ServiceUnavailable, readiness.StatusCode);
+        Assert.AreEqual("Healthy", await client.GetStringAsync("/healthy"));
+        Assert.AreEqual("Healthy", await client.GetStringAsync("/alive"));
     }
 
     [TestMethod]

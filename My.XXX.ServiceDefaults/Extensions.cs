@@ -15,7 +15,7 @@ public static class Extensions
     /// <summary>在 WebApplicationBuilder 上注册 Aspire 服务发现、健康检查、HTTP 弹性。</summary>
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
-        // Aspire 约定的两个探针：/alive 只测进程存活，/health 覆盖全部注册的 HealthCheck。
+        // 存活检查只依赖当前进程。
         builder.Services.AddHealthChecks()
             .AddCheck("self", () => HealthCheckResult.Healthy(), ["live"]);
 
@@ -32,13 +32,18 @@ public static class Extensions
         return builder;
     }
 
-    /// <summary>映射 Aspire 约定的默认端点，与 API 项目原有的 /healthy、/ready 并存互不干扰。</summary>
+    /// <summary>集中映射部署存活、就绪及完整诊断端点。</summary>
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
-        // /alive：进程存活探针，Aspire Dashboard 用它判定资源是否 Running。
-        app.MapHealthChecks("/alive", new HealthCheckOptions
+        var liveness = new HealthCheckOptions
         {
-            Predicate = r => r.Tags.Contains("live")
+            Predicate = registration => registration.Tags.Contains("live")
+        };
+        app.MapHealthChecks("/healthy", liveness).AllowAnonymous();
+        app.MapHealthChecks("/alive", liveness).AllowAnonymous();
+        app.MapHealthChecks("/ready", new HealthCheckOptions
+        {
+            Predicate = registration => registration.Tags.Contains("ready")
         }).AllowAnonymous();
 
         // /health：整体健康状态，覆盖所有已注册检查。

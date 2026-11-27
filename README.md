@@ -134,8 +134,8 @@ dotnet run --project My.XXX.APIs/01My.XXX.APIs.csproj --no-launch-profile -- --u
 | `POST /api/User/RefreshToken` | 使用刷新令牌续期并轮换令牌 |
 | `DELETE /api/User/Session` | 撤销当前会话 |
 | `GET /api/User/GetRoles` | 返回当前用户信息 |
-| `GET /healthy` | 匿名存活检查，不检查外部依赖 |
-| `GET /ready` | 匿名就绪检查，检查数据库、所需迁移与表结构 |
+| `GET /healthy` | 部署存活探针，不检查外部依赖 |
+| `GET /ready` | 部署就绪探针，检查数据库、所需迁移与表结构 |
 | `GET /health` | 匿名完整诊断，启用缓存时包含 Redis；Redis 故障报告 Degraded，默认返回 HTTP 200 |
 | `GET /alive` | 匿名存活检查，与 `/healthy` 同样不依赖外部服务 |
 

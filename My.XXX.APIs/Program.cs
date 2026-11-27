@@ -62,7 +62,7 @@ public class Program
 
         var telemetryEnabled = builder.AddProjectTelemetry();
 
-        // Aspire 通用接线：健康检查（/alive、/health）、服务发现、HttpClient 弹性。
+        // Aspire 通用接线：健康检查、服务发现、HttpClient 弹性。
         // OTel 仍由上面的 AddProjectTelemetry 负责，避免重复注册。
         builder.AddServiceDefaults();
 
@@ -114,15 +114,6 @@ public class Program
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapControllers();
-        app.MapHealthChecks("/healthy", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
-        {
-            Predicate = _ => false
-        }).AllowAnonymous();
-        app.MapHealthChecks("/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
-        {
-            Predicate = check => check.Tags.Contains("ready")
-        }).AllowAnonymous();
-        // Aspire 约定的 /alive 与 /health 探针，与项目原有 /healthy、/ready 并存。
         app.MapDefaultEndpoints();
         return app;
     }

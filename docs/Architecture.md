@@ -173,9 +173,9 @@ API 的 `ResultResponseExtensions` 将应用结果映射为 HTTP 状态和 `APIR
 
 `MigrationRunner` 通过数据库会话锁协调迁移，在 `SchemaMigrations` 中记录脚本名及 SHA-256 校验和。已应用脚本内容改变会导致校验失败；兼容检查允许存在较新的附加迁移，支持增量部署。
 
-- `/healthy` 只确认服务存活，不检查依赖。
+- ServiceDefaults 统一映射所有探针。部署使用 `/healthy` 判断进程存活，使用 `/ready` 决定是否接收流量。
 - `/ready` 检查数据库、必要迁移及业务表结构。
-- `/alive` 为通用存活检查；`/health` 为全部依赖的完整诊断。Redis 故障返回 `Degraded`，默认映射 HTTP 200，部署就绪探针使用 `/ready`。
+- `/alive` 是 `/healthy` 的兼容路径；`/health` 为全部依赖的完整诊断。Redis 故障返回 `Degraded`，默认映射 HTTP 200，部署就绪探针使用 `/ready`。
 - AES-GCM 用于带 `enc:v1:` 前缀的配置密文，以及数据保护密钥的持久化加密。
 - Serilog 提供日志，OpenTelemetry 采集 HTTP、数据库、运行时及自定义会话和授权指标；OTLP 导出可配置，健康检查路径排除在 HTTP 追踪之外。
 - 容器以非 root 用户运行；生产模式按入口代理终止 TLS 的方式配置转发头与 HSTS。

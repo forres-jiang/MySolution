@@ -31,9 +31,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "04My.XXX.Persistence", "My.XXX.Persistence\04My.XXX.Persistence.csproj", "{C92A5CA2-1E14-AA8B-076A-2401A52CB938}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "08My.XXX.ServiceDefaults", "My.XXX.ServiceDefaults\08My.XXX.ServiceDefaults.csproj", "{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "06My.XXX.ServiceDefaults", "My.XXX.ServiceDefaults\06My.XXX.ServiceDefaults.csproj", "{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "09My.XXX.AppHost", "My.XXX.AppHost\09My.XXX.AppHost.csproj", "{B2C3D4E5-F6A7-4B8C-9D0E-1F2A3B4C5D6E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "07My.XXX.AppHost", "My.XXX.AppHost\07My.XXX.AppHost.csproj", "{B2C3D4E5-F6A7-4B8C-9D0E-1F2A3B4C5D6E}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{D056A7BA-EC58-477E-9A3B-26DEC4024324}"
 EndProject
