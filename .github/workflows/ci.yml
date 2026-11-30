@@ -29,6 +29,8 @@ jobs:
       - name: 构建解决方案
         run: dotnet build MySolution.sln --no-restore --configuration Release
       - name: 验证领域规则与架构边界
-        run: dotnet test My.XXX.UnitTests/06My.XXX.UnitTests.csproj --no-build --no-restore --configuration Release
+        run: dotnet test My.XXX.UnitTests/My.XXX.UnitTests.csproj --no-build --no-restore --configuration Release
       - name: 验证 HTTP 契约与真实数据库事务
-        run: dotnet test My.XXX.IntegrationTests/07My.XXX.IntegrationTests.csproj --no-build --no-restore --configuration Release
+        run: dotnet test My.XXX.IntegrationTests/My.XXX.IntegrationTests.csproj --no-build --no-restore --configuration Release
+      - name: 验证 Aspire 数据库迁移与 API 就绪状态
+        run: dotnet test My.XXX.AppHostTests/My.XXX.AppHostTests.csproj --no-build --no-restore --configuration Release

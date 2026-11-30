@@ -21,18 +21,26 @@ namespace My.XXX.IntegrationTests;
 [TestClass]
 public sealed class TransactionTests
 {
-    private static PostgresFixture database;
+    private static PostgresFixture? database;
+    private static PostgresFixture Database => database ?? throw new InvalidOperationException("测试数据库尚未初始化。");
 
     [ClassInitialize]
     public static async Task Start(TestContext context) => database = await PostgresFixture.Start();
 
     [ClassCleanup]
-    public static async Task Stop() { if (database != null) await database.DisposeAsync(); }
+    public static async Task Stop()
+    {
+        if (database != null)
+        {
+            await database.DisposeAsync();
+            database = null;
+        }
+    }
 
     [TestMethod]
     public async Task MenuWritesDoNotInvalidatePermissions()
     {
-        using var db = database.Open();
+        using var db = Database.Open();
         var before = await Revision(db);
         var result = await new AccessControlTransaction(db).ExecuteMenus(async session =>
             Result.OkIf(await session.Insert(Menu(Guid.NewGuid().ToString())) == 1, "insert failed"));
@@ -43,7 +51,7 @@ public sealed class TransactionTests
     [TestMethod]
     public async Task CombinedFailureRollsBackAllWritesAndRevision()
     {
-        using var db = database.Open();
+        using var db = Database.Open();
         var before = await Revision(db);
         var role = Guid.NewGuid();
         var name = Guid.NewGuid().ToString();
@@ -62,7 +70,7 @@ public sealed class TransactionTests
     [TestMethod]
     public async Task ExceptionRollsBackAndTransactionCanBeReused()
     {
-        using var db = database.Open();
+        using var db = Database.Open();
         var transaction = new AccessControlTransaction(db);
         var role = Guid.NewGuid();
         var before = await Revision(db);
@@ -83,7 +91,7 @@ public sealed class TransactionTests
     [TestMethod]
     public async Task CancellationRollsBackEvenWhenCleanupTokenIsCancelled()
     {
-        using var db = database.Open();
+        using var db = Database.Open();
         using var cancelled = new CancellationTokenSource();
         var role = Guid.NewGuid();
         var before = await Revision(db);
@@ -100,8 +108,8 @@ public sealed class TransactionTests
     [TestMethod]
     public async Task PermissionWritesCanCompleteWhileMenuWriteIsOpen()
     {
-        using var menuDb = database.Open();
-        using var permissionDb = database.Open();
+        using var menuDb = Database.Open();
+        using var permissionDb = Database.Open();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var menuTask = new AccessControlTransaction(menuDb).ExecuteMenus(async session =>
@@ -126,7 +134,7 @@ public sealed class TransactionTests
     [TestMethod]
     public async Task NarrowSessionsRejectOtherCapabilitiesAndExpiredUsage()
     {
-        using var db = database.Open();
+        using var db = Database.Open();
         IMenuWriteSession? captured = null;
         await new AccessControlTransaction(db).ExecuteMenus(async session =>
         {
@@ -141,16 +149,16 @@ public sealed class TransactionTests
     [TestMethod]
     public async Task MigrationsAreRepeatableAndVerified()
     {
-        await MigrationRunner.ApplyAsync(database.ConnectionString, DatabaseProvider.PostgreSQL);
-        await MigrationRunner.VerifyAsync(database.ConnectionString, DatabaseProvider.PostgreSQL);
-        using var db = database.Open();
+        await MigrationRunner.ApplyAsync(Database.ConnectionString, DatabaseProvider.PostgreSQL);
+        await MigrationRunner.VerifyAsync(Database.ConnectionString, DatabaseProvider.PostgreSQL);
+        using var db = Database.Open();
         Assert.AreEqual(1, await db.GetTable<MenuWriteLock>().CountAsync());
     }
 
     [TestMethod]
     public async Task AuthenticationSupportsUtcRotationAndRevocation()
     {
-        using var db = database.Open();
+        using var db = Database.Open();
         var store = new AuthenticationStore(db);
         var userId = Guid.NewGuid().ToString("N");
         var now = DateTime.UtcNow;

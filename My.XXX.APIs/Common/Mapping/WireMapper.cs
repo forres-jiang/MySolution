@@ -4,7 +4,6 @@ using My.XXX.Application.Authentication.Models;
 using My.XXX.Application.Menus.Models;
 using My.XXX.Domain.Menus.Models;
 using Riok.Mapperly.Abstractions;
-using System;
 using System.Collections.Generic;
 
 namespace My.XXX.APIs.Common.Mapping;
@@ -20,10 +19,10 @@ public sealed partial class WireMapper
         UserId = view.UserId,
         UserName = view.UserName ?? string.Empty,
         Email = view.Email ?? string.Empty,
-        Roles = new List<string>(view.Roles),
-        RoleIds = new List<Guid>(view.RoleIds),
+        Roles = [.. view.Roles],
+        RoleIds = [.. view.RoleIds],
         // 旧契约：GetRoles 响应始终携带空 Menus 数组。
-        Menus = new List<MenuTreeResponse>()
+        Menus = []
     };
 
     public partial MenuCreation? ToMenuCreation(CreateMenuRequest? model);

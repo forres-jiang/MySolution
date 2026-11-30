@@ -7,7 +7,7 @@ public class PagedResponse<T>
 {
     public int Total { get; set; }
 
-    public List<T> List { get; set; }
+    public List<T>? List { get; set; }
 
     public static PagedResponse<T> Create(List<T> data, int total) => new() { Total = total, List = data };
 }

@@ -8,7 +8,7 @@ namespace My.XXX.APIs.Contracts.Menus;
 public class MenuResponseBase
 {
     public int Id { get; set; }
-    public string DisplayName { get; set; }
+    public string? DisplayName { get; set; }
     public string? Description { get; set; }
     public string? Icon { get; set; }
     public int Number { get; set; }
@@ -21,16 +21,16 @@ public class MenuResponseBase
     public bool IsDisplay { get; set; }
     public bool IsAction { get; set; }
     public bool IsDeleted { get; set; }
-    public string CreatedBy { get; set; }
+    public string? CreatedBy { get; set; }
     public DateTime CreatedAt { get; set; }
-    public string UpdatedBy { get; set; }
+    public string? UpdatedBy { get; set; }
     public DateTime? UpdatedAt { get; set; }
 }
 
 public class MenuResponse
 {
     public int Id { get; set; }
-    public string DisplayName { get; set; }
+    public string? DisplayName { get; set; }
     public string? Description { get; set; }
     public string? Icon { get; set; }
     public int Number { get; set; }
@@ -43,9 +43,9 @@ public class MenuResponse
     public bool IsDisplay { get; set; }
     public bool IsAction { get; set; }
     public bool IsDeleted { get; set; }
-    public string CreatedBy { get; set; }
+    public string? CreatedBy { get; set; }
     public DateTime CreatedAt { get; set; }
-    public string UpdatedBy { get; set; }
+    public string? UpdatedBy { get; set; }
     public DateTime? UpdatedAt { get; set; }
 }
 
@@ -94,7 +94,7 @@ public class CreateMenuRequest : MenuRequestBase
 {
     [Required]
     [DataType(DataType.Text)]
-    public string DisplayName { get; set; } = string.Empty;
+    public string? DisplayName { get; set; } = string.Empty;
 
     [Range(0, int.MaxValue)]
     [Required]
@@ -111,7 +111,7 @@ public class CreateMenuRequest : MenuRequestBase
 
 public class RemoveMenusRequest
 {
-    public List<int> MenuIds { get; set; }
+    public required List<int> MenuIds { get; set; }
 }
 
 public class UpdateMenuRequest : MenuRequestBase
@@ -120,7 +120,7 @@ public class UpdateMenuRequest : MenuRequestBase
     public string? DisplayName { get; set; }
 
     // null 或未提供的值将保留原有数据。此处列出的字段名将显式清空对应的可空字符串。
-    public List<string>? ClearFields { get; set; }
+    public List<string?>? ClearFields { get; set; }
 
     public int Id { get; set; }
 
@@ -140,7 +140,7 @@ public class UpdateMenuRequest : MenuRequestBase
 public class MenuQuery : PaginationQuery
 {
     [DataType(DataType.Text)]
-    public string DisplayName { get; set; }
+    public string? DisplayName { get; set; }
 
     public bool? IsAction { get; set; }
 
@@ -155,25 +155,25 @@ public class MenuNavigationResponse
 {
     public int Id { get; set; }
 
-    public string DisplayName { get; set; }
+    public string? DisplayName { get; set; }
 
-    public string Label { get; set; }
+    public string? Label { get; set; }
 
     public int Number { get; set; }
 
-    public string Url { get; set; }
+    public string? Url { get; set; }
 
-    public string LinkTarget { get; set; }
+    public string? LinkTarget { get; set; }
 
     public int ParentId { get; set; }
 
     public bool IsDisplay { get; set; }
 
-    public string Icon { get; set; }
+    public string? Icon { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
 
-    public virtual List<MenuNavigationResponse> Children { get; set; }
+    public virtual List<MenuNavigationResponse> Children { get; set; } = [];
 }
 
 public class ReorderMenuRequest

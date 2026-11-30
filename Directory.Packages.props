@@ -3,9 +3,11 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Aspire 编排：AppHost SDK 与各依赖资源 Hosting 包，仅 AppHost 项目引用 -->
+    <!-- Aspire 编排：宿主、资源集成与编排测试使用同一版本 -->
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.0" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.0" />
+    <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.0" />
     <PackageVersion Include="Aspire.Hosting.Redis" Version="17.0.0" />
     <!-- ServiceDefaults 用：服务发现 + HTTP 弹性管道（替代手写 Polly） -->
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />

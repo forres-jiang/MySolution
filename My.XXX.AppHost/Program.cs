@@ -12,13 +12,14 @@ var pgDb = postgres.AddDatabase("mydb");
 var redis = builder.AddRedis("redis");
 
 // 迁移进程只依赖数据库；成功退出后才启动正常服务。
-var migrations = builder.AddProject<Projects._01My_XXX_APIs>("migrations", launchProfileName: null)
+const string apiProjectPath = "../My.XXX.APIs/01My.XXX.APIs.csproj";
+var migrations = builder.AddDotnetProject("migrations", apiProjectPath, options => options.ExcludeLaunchProfile = true)
     .WithArgs("--migrate")
     .WithEnvironment("DatabaseProviders__Default", "PostgreSQL")
     .WithEnvironment("ConnectionStrings__Default", pgDb.Resource.ConnectionStringExpression)
     .WaitFor(pgDb);
 
-builder.AddProject<Projects._01My_XXX_APIs>("api")
+builder.AddDotnetProject("api", apiProjectPath)
     .WithEnvironment("DatabaseProviders__Default", "PostgreSQL")
     .WithEnvironment("ConnectionStrings__Default", pgDb.Resource.ConnectionStringExpression)
     .WithEnvironment("RedisConfig__ConnectionString", redis.Resource.ConnectionStringExpression)
@@ -26,6 +27,7 @@ builder.AddProject<Projects._01My_XXX_APIs>("api")
     .WithEnvironment("JwtConfig__Secret", jwtSecret)
     .WithEnvironment("APP_ENCRYPTION_KEY", encryptionKey)
     .WithReference(redis)
-    .WaitForCompletion(migrations);
+    .WaitForCompletion(migrations)
+    .WithHttpHealthCheck("/ready");
 
 builder.Build().Run();

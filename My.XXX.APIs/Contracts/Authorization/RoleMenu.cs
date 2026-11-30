@@ -29,13 +29,13 @@ public class SetRoleMenuCheckedRequest : RoleMenuSelectionRequestBase
 public class SetRoleMenusCheckedRequest : RoleMenuSelectionRequestBase
 {
     [Required]
-    public List<int> MenuIds { get; set; }
+    public required List<int> MenuIds { get; set; }
 }
 
 public class ReplaceRoleMenusRequest : RoleMenuQuery
 {
     [Required]
-    public List<int> MenuIds { get; set; }
+    public required List<int> MenuIds { get; set; }
 }
 
 public class RemoveRoleMenuRequest : RoleMenuQuery

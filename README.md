@@ -47,17 +47,17 @@
 需要本机已安装并启动 Docker Desktop、Rancher Desktop 或兼容的容器引擎。首次运行前，在 AppHost 的用户机密中保存稳定密钥（JWT 密钥至少 32 个 UTF-8 字节；加密密钥为 32 字节的 Base64 编码）：
 
 ```powershell
-dotnet user-secrets set 'Parameters:jwt-secret' '<JWT签名密钥>' --project My.XXX.AppHost/09My.XXX.AppHost.csproj
-dotnet user-secrets set 'Parameters:encryption-key' '<32字节密钥的Base64编码>' --project My.XXX.AppHost/09My.XXX.AppHost.csproj
+dotnet user-secrets set 'Parameters:jwt-secret' '<JWT签名密钥>' --project My.XXX.AppHost
+dotnet user-secrets set 'Parameters:encryption-key' '<32字节密钥的Base64编码>' --project My.XXX.AppHost
 ```
 
 随后启动 AppHost，自动拉起 PostgreSQL、Redis、数据库迁移进程、API 和 Aspire Dashboard：
 
 ```powershell
-dotnet run --project My.XXX.AppHost/09My.XXX.AppHost.csproj
+dotnet run --project My.XXX.AppHost
 ```
 
-启动后浏览器会自动打开 Aspire Dashboard（默认 `http://localhost:17xxx`），可查看资源状态、Traces、Metrics、Logs。API 端点会在 Dashboard 中列出，点击即可访问 Swagger。
+首次使用 HTTPS 开发证书时，运行 `dotnet dev-certs https --trust`。启动后打开终端输出的 Dashboard 登录链接，可查看资源状态、跟踪、指标和日志。待 api 显示健康后，从其 HTTP 端点访问 `/swagger`。
 
 AppHost 将数据库连接直接注入 `ConnectionStrings__Default`，将 Redis 连接注入 `RedisConfig__ConnectionString`，并显式选择 PostgreSQL 与 Redis 权限缓存。迁移进程只依赖数据库，API 等迁移成功退出后启动；Redis 启动或运行故障允许权限查询回退数据库。正常手动启动 API 仍不会自动迁移。
 
@@ -146,9 +146,11 @@ dotnet run --project My.XXX.APIs/01My.XXX.APIs.csproj --no-launch-profile -- --u
 ## 测试
 
 ```powershell
-dotnet test My.XXX.UnitTests/06My.XXX.UnitTests.csproj
-dotnet test My.XXX.IntegrationTests/07My.XXX.IntegrationTests.csproj
+dotnet test My.XXX.UnitTests/My.XXX.UnitTests.csproj
+dotnet test My.XXX.IntegrationTests/My.XXX.IntegrationTests.csproj
 ```
+
+启动容器引擎后，运行 `dotnet test My.XXX.AppHostTests` 验证完整 Aspire 编排。测试会启动临时 PostgreSQL 和 Redis，检查迁移进程退出码以及 API 的 `/ready` 响应。
 
 部分数据库集成测试需要本机 PostgreSQL 工具。测试夹具默认查找 Windows 的 `C:\Program Files\PostgreSQL\15\bin`，也可指定：
 

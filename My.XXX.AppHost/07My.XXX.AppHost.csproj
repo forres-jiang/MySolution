@@ -1,8 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Aspire AppHost SDK：负责编排资源、启动 Dashboard、注入连接串到被编排的项目 -->
-  <Sdk Name="Aspire.AppHost.Sdk" Version="13.6.2" />
-
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
@@ -17,13 +14,9 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="Aspire.Hosting.Redis" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- AppHost 只做编排引用，不会将 API 项目打包进 AppHost 产物 -->
-    <ProjectReference Include="..\My.XXX.APIs\01My.XXX.APIs.csproj" />
   </ItemGroup>
 
 </Project>

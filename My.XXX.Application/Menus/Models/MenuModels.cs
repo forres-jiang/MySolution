@@ -39,7 +39,7 @@ public sealed class MenuModification
     public bool? IsAction { get; set; }
 }
 
-public sealed record MenuListingQuery(string DisplayName, bool? IsAction, bool IsDisplay, int? ParentId, int PageIndex, int PageSize);
+public sealed record MenuListingQuery(string? DisplayName, bool? IsAction, bool IsDisplay, int? ParentId, int PageIndex, int PageSize);
 
 /// <summary>菜单查询的统一应用层输出；树形结构与勾选状态在应用层组装，序列化留给输出边界。</summary>
 public sealed class MenuView

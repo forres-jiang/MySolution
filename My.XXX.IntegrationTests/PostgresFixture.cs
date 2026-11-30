@@ -17,7 +17,8 @@ internal sealed class PostgresFixture : IAsyncDisposable
     private readonly string bin;
     private readonly string directory;
     private bool started;
-    public string ConnectionString { get; private set; }
+    private string? connectionString;
+    public string ConnectionString => connectionString ?? throw new InvalidOperationException("测试数据库尚未启动。");
 
     private PostgresFixture(string bin, string directory) { this.bin = bin; this.directory = directory; }
 
@@ -42,7 +43,7 @@ internal sealed class PostgresFixture : IAsyncDisposable
             await fixture.Run("pg_ctl", "-D", Path.Combine(fixture.directory, "data"), "-l", Path.Combine(fixture.directory, "postgres.log"),
                 "-o", $"-h 127.0.0.1 -p {port} -F", "-w", "start");
             fixture.started = true;
-            fixture.ConnectionString = $"Host=127.0.0.1;Port={port};Database=postgres;Username=postgres;Pooling=false;Timeout=10";
+            fixture.connectionString = $"Host=127.0.0.1;Port={port};Database=postgres;Username=postgres;Pooling=false;Timeout=10";
             await MigrationRunner.ApplyAsync(fixture.ConnectionString, DatabaseProvider.PostgreSQL);
             await MigrationRunner.VerifyAsync(fixture.ConnectionString, DatabaseProvider.PostgreSQL);
             return fixture;
