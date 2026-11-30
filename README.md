@@ -1,6 +1,6 @@
 # My 后端项目模板
 
-基于 .NET 10 和 ASP.NET Core 的分层后端模板，解决方案为 `MySolution.sln`，项目统一使用 `My.XXX` 命名。当前代码围绕菜单、角色权限和身份会话实现业务功能，并提供数据库迁移、健康检查、可观测性及自动化测试。
+基于 .NET 11 和 ASP.NET Core 的分层后端模板，解决方案为 `MySolution.sln`，项目统一使用 `My.XXX` 命名。当前代码围绕菜单、角色权限和身份会话实现业务功能，并提供数据库迁移、健康检查、可观测性及自动化测试。
 
 ## 已实现功能
 
@@ -32,13 +32,13 @@
 
 ## 技术栈
 
-- .NET 10、ASP.NET Core、JWT Bearer、Swagger / OpenAPI。
+- .NET 11、ASP.NET Core、JWT Bearer、Swagger / OpenAPI。
 - LINQ to DB，支持 SQL Server 和 PostgreSQL，默认选择 PostgreSQL。
 - StackExchange.Redis、FluentResults、Mapperly、Scrutor。
 - Serilog、OpenTelemetry，支持日志、链路追踪、指标和可选 OTLP 导出。
-- MSTest、Coverlet，以及基于 .NET 10 Alpine 镜像的多阶段 Docker 构建。
+- MSTest、Coverlet，以及基于 .NET 11 Alpine 镜像的多阶段 Docker 构建。
 
-依赖版本集中定义在 `Directory.Packages.props`；`global.json` 指定 SDK 起始版本为 `10.0.100`，允许滚动到更高的 .NET 10 功能版本。
+依赖版本集中定义在 `Directory.Packages.props`；`global.json` 指定 SDK 起始版本为 `11.0.100`，允许滚动到更高的 .NET 11 功能版本。
 
 ## 本地启动
 
@@ -65,7 +65,7 @@ AppHost 将数据库连接直接注入 `ConnectionStrings__Default`，将 Redis 
 
 ### 1. 准备环境
 
-安装兼容的 .NET 10 SDK，并准备可连接的 SQL Server 或 PostgreSQL 数据库。只有启用 Redis 权限缓存时才需要 Redis。
+安装兼容的 .NET 11 SDK，并准备可连接的 SQL Server 或 PostgreSQL 数据库。只有启用 Redis 权限缓存时才需要 Redis。
 
 在仓库根目录执行：
 
@@ -166,7 +166,7 @@ $env:MY_TEST_POSTGRES_BIN = 'C:\Program Files\PostgreSQL\15\bin'
 docker build -t my-api .
 ```
 
-Dockerfile 使用多阶段构建，运行镜像为 .NET 10 Alpine，安装 ICU 与时区数据，以 `app` 用户运行并暴露 8080 端口。运行时需要注入环境配置，并为数据保护密钥目录提供可写、持久化的存储。
+Dockerfile 使用多阶段构建，运行镜像为 .NET 11 Alpine，安装 ICU 与时区数据，以 `app` 用户运行并暴露 8080 端口。运行时需要注入环境配置，并为数据保护密钥目录提供可写、持久化的存储。
 
 生产模式按 TLS 在入口代理终止的方式设计，应用启用转发头和 HSTS。Swagger 只在开发环境开启。
 

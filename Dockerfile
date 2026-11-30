@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0-alpine AS build
 
 WORKDIR /src
 
@@ -24,7 +24,7 @@ FROM build AS publish
 
 RUN dotnet publish "01My.XXX.APIs.csproj" -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine AS base
 
 RUN apk add --no-cache icu-libs icu-data-full tzdata
 

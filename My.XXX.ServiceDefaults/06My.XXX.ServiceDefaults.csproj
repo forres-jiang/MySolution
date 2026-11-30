@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>My.XXX.ServiceDefaults</RootNamespace>
     <AssemblyName>My.XXX.ServiceDefaults</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
