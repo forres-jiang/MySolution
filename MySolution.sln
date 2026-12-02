@@ -39,8 +39,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{D056A7BA
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "My.XXX.AppHostTests", "My.XXX.AppHostTests\My.XXX.AppHostTests.csproj", "{5FC919EE-11FF-40C1-9A85-E30F083D5AE0}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "My.XXX.AppHost", "My.XXX.AppHost", "{0BDB29E0-83FC-ACF2-2134-9B45739E227D}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
