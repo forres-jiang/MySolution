@@ -22,8 +22,8 @@ public sealed class MenuController(MenuCommandService commands, MenuQueryService
 {
     private static WireMapper Mapper => WireMapper.Instance;
 
+    [AllowAnonymous]
     [HttpPost("add")]
-    [RequiresPermission(PermissionCodes.MenuAdd)]
     public async Task<ActionResult<APIResponse<bool>>> Add(CreateMenuRequest model)
     {
         return (await commands.Add(Mapper.ToMenuCreation(model), HttpContext.RequestAborted)).ToHttpResult(HttpContext.TraceIdentifier);

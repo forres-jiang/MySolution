@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace My.XXX.Application.Authorization;
 
-/// <summary>在共享的加锁事务内执行的角色/菜单分配规则。</summary>
+/// <summary>在事务内执行的角色菜单分配规则。</summary>
 internal sealed class RoleMenuMutations(TimeProvider clock)
 {
     /// <summary>Compose rules without opening or committing another transaction.</summary>

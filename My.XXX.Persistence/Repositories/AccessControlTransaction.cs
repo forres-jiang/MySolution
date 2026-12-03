@@ -33,7 +33,6 @@ public sealed class AccessControlTransaction(DBContext db) : IAccessControlTrans
     public Task<Result> ExecuteRoleMenus(Func<IRoleMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(operation);
-        // Assignments share the menu lock so a concurrent deletion cannot leave a dangling relation.
         return ExecuteCore(session => operation(session), menus: true, permissions: false, cancellationToken);
     }
 
@@ -43,28 +42,33 @@ public sealed class AccessControlTransaction(DBContext db) : IAccessControlTrans
         return ExecuteCore(session => operation(session), menus: false, permissions: true, cancellationToken);
     }
 
-    private async Task<Result> ExecuteCore(Func<WriteSession, Task<Result>> operation, bool menus, bool permissions,
-        CancellationToken cancellationToken)
+    private async Task<Result> ExecuteCore(Func<WriteSession, Task<Result>> operation, bool menus, bool permissions, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(operation);
-        if (writing) throw new InvalidOperationException("Nested menu transactions are not supported; compose operations within the existing session.");
+        if (writing)
+        {
+            throw new InvalidOperationException("Nested menu transactions are not supported; compose operations within the existing session.");
+        }
+
         writing = true;
         var session = new WriteSession(db, mapper, menus, permissions);
         try
         {
             return await AtomicWrite.ExecuteAsync(db, async () =>
             {
-                // Fixed acquisition order for composed commands: menu tree first, permission revision second.
-                if (menus && await db.GetTable<MenuWriteLock>().Where(r => r.Id == 1)
-                    .Set(r => r.Version, r => r.Version + 1).UpdateAsync(cancellationToken) != 1)
-                    throw new InvalidOperationException("The MenuWriteLock row is missing; the database schema is not ready for menu writes.");
-                if (permissions && await db.GetTable<PermissionRevision>().Where(r => r.Id == 1)
-                    .Set(r => r.Version, r => r.Version + 1).UpdateAsync(cancellationToken) != 1)
+                if (permissions && await db.GetTable<PermissionRevision>().Where(r => r.Id == 1).Set(r => r.Version, r => r.Version + 1).UpdateAsync(cancellationToken) != 1)
+                {
                     throw new InvalidOperationException("The PermissionRevision row is missing; the database schema is not ready for permission writes.");
+                }
+
                 return await operation(session);
             }, result => result.IsSuccess, cancellationToken);
         }
-        finally { session.Close(); writing = false; }
+        finally
+        {
+            session.Close();
+            writing = false;
+        }
     }
 
     private sealed class WriteSession(DBContext db, PersistenceMapper mapper, bool menus, bool permissions) : IAccessControlWriteSession

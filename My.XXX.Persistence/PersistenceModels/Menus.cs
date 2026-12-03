@@ -1,5 +1,5 @@
-using LinqToDB;
 using LinqToDB.Mapping;
+using LinqToDB;
 using System;
 
 namespace My.XXX.Persistence.PersistenceModels;
@@ -25,7 +25,6 @@ public class Menus
 
     [Column, Nullable]
     public string? Url { get; set; }
-
     /// <summary>
     /// 前端组件路基
     /// </summary>

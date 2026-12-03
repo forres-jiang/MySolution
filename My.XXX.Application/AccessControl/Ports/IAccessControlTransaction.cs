@@ -19,7 +19,7 @@ public interface IMenuTransaction
     Task<Result> ExecuteMenus(Func<IMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default);
 }
 
-/// <summary>角色菜单分配的事务边界，与菜单写入共享并发控制。</summary>
+/// <summary>角色菜单分配的事务边界，分配变更一起提交或回滚。</summary>
 public interface IRoleMenuTransaction
 {
     Task<Result> ExecuteRoleMenus(Func<IRoleMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default);

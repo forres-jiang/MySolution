@@ -8,6 +8,7 @@ using My.XXX.Persistence.Repositories;
 using FluentResults;
 using LinqToDB;
 using LinqToDB.Async;
+using LinqToDB.Data;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Linq;
@@ -106,14 +107,16 @@ public sealed class TransactionTests
     }
 
     [TestMethod]
-    public async Task PermissionWritesCanCompleteWhileMenuWriteIsOpen()
+    public async Task MenuAndPermissionWritesCanCompleteWhileIndependentMenuWriteIsOpen()
     {
         using var menuDb = Database.Open();
+        using var secondMenuDb = Database.Open();
         using var permissionDb = Database.Open();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var menuTask = new AccessControlTransaction(menuDb).ExecuteMenus(async session =>
         {
+            await session.Insert(Menu(Guid.NewGuid().ToString()));
             entered.SetResult();
             await release.Task;
             return Result.Ok();
@@ -121,6 +124,10 @@ public sealed class TransactionTests
         try
         {
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var menuResult = await new AccessControlTransaction(secondMenuDb).ExecuteMenus(async session =>
+                Result.OkIf(await session.Insert(Menu(Guid.NewGuid().ToString()), timeout.Token) == 1, "菜单写入失败"), timeout.Token);
+            Assert.IsTrue(menuResult.IsSuccess);
             var result = await new AccessControlTransaction(permissionDb).ExecutePermissions(async session =>
             {
                 await session.ReplaceRolePermissions(Guid.NewGuid(), new() { "menu.get" });
@@ -128,7 +135,11 @@ public sealed class TransactionTests
             }).WaitAsync(TimeSpan.FromSeconds(5));
             Assert.IsTrue(result.IsSuccess);
         }
-        finally { release.TrySetResult(); await menuTask; }
+        finally
+        {
+            release.TrySetResult();
+            await menuTask;
+        }
     }
 
     [TestMethod]
@@ -152,7 +163,8 @@ public sealed class TransactionTests
         await MigrationRunner.ApplyAsync(Database.ConnectionString, DatabaseProvider.PostgreSQL);
         await MigrationRunner.VerifyAsync(Database.ConnectionString, DatabaseProvider.PostgreSQL);
         using var db = Database.Open();
-        Assert.AreEqual(1, await db.GetTable<MenuWriteLock>().CountAsync());
+        var tableExists = await db.ExecuteAsync<bool>("SELECT to_regclass('public.\"MenuWriteLock\"') IS NOT NULL");
+        Assert.IsFalse(tableExists);
     }
 
     [TestMethod]

@@ -1,9 +1,6 @@
-using My.XXX.Persistence.PersistenceModels;
-using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using System;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -15,12 +12,13 @@ public sealed class MenuSchemaHealthCheck(DBContext db) : IHealthCheck
     {
         try
         {
-            await db.GetTable<MenuWriteLock>().Where(row => row.Id == 1).Select(row => row.Version).SingleAsync(cancellationToken);
+            await db.Menus.AnyAsync(cancellationToken);
+            await db.RoleMenu.AnyAsync(cancellationToken);
             return HealthCheckResult.Healthy();
         }
         catch (Exception ex)
         {
-            return HealthCheckResult.Unhealthy("Menu write lock unavailable. Apply migration 004.", ex);
+            return HealthCheckResult.Unhealthy("菜单或角色菜单表不可用，请检查数据库迁移。", ex);
         }
     }
 }

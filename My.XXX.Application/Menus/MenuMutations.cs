@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace My.XXX.Application.Menus;
 
-/// <summary>编排菜单存储与领域策略。所有依赖状态的决策都在适配器提供的加锁事务内运行。</summary>
+/// <summary>编排菜单存储与领域策略。依赖数据库状态的校验与写入在同一事务内执行。</summary>
 internal sealed class MenuMutations(TimeProvider clock)
 {
     public async Task<Result> Add(IMenuWriteSession session, MenuCreation input, string userId, CancellationToken cancellationToken = default)
@@ -94,7 +94,7 @@ internal sealed class MenuMutations(TimeProvider clock)
         {
             var candidate = order[index];
             var original = originalById[candidate.Id];
-            // 未改变位置的节点保留原审计信息，减少全局锁内的数据库往返。
+            // 未改变位置的节点保留原审计信息。
             if (original.Number == index && original.ParentId == candidate.ParentId)
             {
                 continue;
