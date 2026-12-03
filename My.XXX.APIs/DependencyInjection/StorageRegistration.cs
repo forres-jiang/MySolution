@@ -15,8 +15,11 @@ public static class StorageRegistration
     public static string ResolveConnectionString(string? value, string name, string? encodedKey = null)
     {
         if (string.IsNullOrWhiteSpace(value))
+        {
             throw new InvalidOperationException($"Configure the {name} connection string through a secret provider.");
-        return value.StartsWith("enc:v1:", StringComparison.Ordinal) ? AESHelper.Decrypt(value, encodedKey) : value;
+        }
+
+        return AESHelper.HasCiphertextPrefix(value) ? AESHelper.Decrypt(value, encodedKey) : value;
     }
 
     public static bool AddDBs(this IServiceCollection services, IConfiguration configuration)
@@ -31,10 +34,9 @@ public static class StorageRegistration
 
         //Redis
         var redisConfig = configuration.GetSection("RedisConfig").Get<RedisConfig>();
-        var redisConnection = string.IsNullOrWhiteSpace(redisConfig?.ConnectionString) ? null
-            : ResolveConnectionString(redisConfig.ConnectionString, "Redis", configuration["APP_ENCRYPTION_KEY"]);
-        var useCachedPermissionQuery = services.AddPermissionCaching(redisConnection,
-            configuration.GetValue<PermissionDataCache>("AppConfig:PermissionDataCache") == PermissionDataCache.Redis);
+        var redisConnection = string.IsNullOrWhiteSpace(redisConfig?.ConnectionString) ? null : ResolveConnectionString(redisConfig.ConnectionString, "Redis", configuration["APP_ENCRYPTION_KEY"]);
+        var useCachedPermissionQuery = services.AddPermissionCaching(redisConnection, configuration.GetValue<PermissionDataCache>("AppConfig:PermissionDataCache") == PermissionDataCache.Redis);
+
         // Redis 仅服务于权限缓存，启用时纳入可降级依赖的诊断检查。
         if (useCachedPermissionQuery)
         {
@@ -42,5 +44,4 @@ public static class StorageRegistration
         }
         return useCachedPermissionQuery;
     }
-
 }

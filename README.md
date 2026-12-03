@@ -65,7 +65,10 @@ AppHost 将数据库连接直接注入 `ConnectionStrings__Default`，将 Redis 
 
 ### 1. 准备环境
 
-安装兼容的 .NET 11 SDK，并准备可连接的 SQL Server 或 PostgreSQL 数据库。只有启用 Redis 权限缓存时才需要 Redis。
+1.1、安装兼容的 .NET 11 SDK，并准备可连接的 SQL Server 或 PostgreSQL 数据库。只有启用 Redis 权限缓存时才需要 Redis。
+
+1.2、安装最新版Powershell7.7
+https://apps.microsoft.com/detail/9mz1snwt0n5d?launch=true&mode=full&hl=zh-CN&gl=CN&ocid=bingwebsearch
 
 在仓库根目录执行：
 
