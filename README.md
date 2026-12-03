@@ -1,6 +1,7 @@
 # My 后端项目模板
 
-基于 .NET 11 和 ASP.NET Core 的分层后端模板，解决方案为 `MySolution.sln`，项目统一使用 `My.XXX` 命名。当前代码围绕菜单、角色权限和身份会话实现业务功能，并提供数据库迁移、健康检查、可观测性及自动化测试。
+基于 .NET 11 和 ASP.NET Core 的分层后端模板，解决方案为 `MySolution.sln`，项目统一使用 `My.XXX` 命名。
+当前代码围绕菜单、角色权限和身份会话实现业务功能，并提供数据库迁移、健康检查、可观测性及自动化测试。
 
 ## 已实现功能
 
@@ -44,7 +45,7 @@
 
 ### 方式 A（推荐）：Aspire AppHost 一键启动
 
-需要本机已安装并启动 Docker Desktop、Rancher Desktop 或兼容的容器引擎。首次运行前，在 AppHost 的用户机密中保存稳定密钥（JWT 密钥至少 32 个 UTF-8 字节；加密密钥为 32 字节的 Base64 编码）：
+需要本机已安装并启动 Docker Desktop、Rancher Desktop 或兼容的容器引擎。首次运行前，在AppHost的用户机密中保存稳定密钥（JWT 密钥至少 32 个 UTF-8 字节；加密密钥为 32 字节的 Base64 编码）：
 
 ```powershell
 dotnet user-secrets set 'Parameters:jwt-secret' '<JWT签名密钥>' --project My.XXX.AppHost
@@ -78,6 +79,8 @@ dotnet build MySolution.sln
 ```
 
 ### 2. 设置配置
+
+*推荐使用secrets.json 项目文件->管理用户机密*
 
 仓库中的开发配置没有填写数据库连接和 JWT 密钥，需要通过环境变量或其他配置提供程序注入。以下是 PowerShell 示例，请替换数据库连接中的占位值：
 
@@ -142,7 +145,9 @@ dotnet run --project My.XXX.APIs/01My.XXX.APIs.csproj --no-launch-profile -- --u
 | `GET /health` | 匿名完整诊断，启用缓存时包含 Redis；Redis 故障报告 Degraded，默认返回 HTTP 200 |
 | `GET /alive` | 匿名存活检查，与 `/healthy` 同样不依赖外部服务 |
 
-业务接口默认要求身份认证，菜单和权限接口还校验对应权限码。HTTP 与应用用例的授权检查在同一请求作用域复用用户和角色集合对应的权限快照；身份、角色变化或当前作用域内成功修改权限后重新读取。其他请求的权限变更在下一请求生效。后台调用须为每次工作建立独立作用域。刷新接口使用独立的 `Refresh` 认证方案。令牌验证同时检查数据库中的会话和当前用户状态。
+业务接口默认要求身份认证，菜单和权限接口还校验对应权限码。HTTP 与应用用例的授权检查在同一请求作用域复用用户和角色集合对应的权限快照；
+身份、角色变化或当前作用域内成功修改权限后重新读取。其他请求的权限变更在下一请求生效。后台调用须为每次工作建立独立作用域。刷新接口使用独立的 `Refresh` 认证方案。
+令牌验证同时检查数据库中的会话和当前用户状态。
 
 通用响应采用 `APIResponse<T>`，包含 `StatusCode`、`Message`、`Data`、`Code` 和 `TraceId`；分页数据使用 `PagedResponse<T>`。响应体中的业务状态码与 HTTP 状态码需要分别理解。撤销会话成功返回 HTTP 204。
 
@@ -171,14 +176,18 @@ $env:MY_TEST_POSTGRES_BIN = 'C:\Program Files\PostgreSQL\15\bin'
 docker build -t my-api .
 ```
 
-Dockerfile 使用多阶段构建，运行镜像为 .NET 11 Alpine，安装 ICU 与时区数据，以 `app` 用户运行并暴露 8080 端口。运行时需要注入环境配置，并为数据保护密钥目录提供可写、持久化的存储。
+Dockerfile 使用多阶段构建，运行镜像为 .NET 11 Alpine，安装 ICU 与时区数据，以 `app` 用户运行并暴露 8080 端口。
+运行时需要注入环境配置，并为数据保护密钥目录提供可写、持久化的存储。
 
 生产模式按 TLS 在入口代理终止的方式设计，应用启用转发头和 HSTS。Swagger 只在开发环境开启。
 
 `OpenTelemetry:Enabled` 默认开启，`OpenTelemetry:OtlpEnabled` 默认关闭；启用导出后可使用标准 `OTEL_*` 环境变量配置收集端。`TraceSampleRatio` 控制追踪采样比例，范围为 0 到 1。采集涵盖 HTTP、数据库、运行时及会话和授权相关指标；健康检查路径不纳入 HTTP 追踪。收集器配置示例见 `observability/otel-collector.yaml`。
 
+开发环境默认将追踪通过 OTLP/HTTP 发送到本机 Jaeger 的 `http://127.0.0.1:4318/v1/traces`。启动 API 后访问一次 `/swagger/v1/swagger.json`，然后在 [Jaeger 界面](http://localhost:16686) 查询服务 `My.XXX.APIs`。如需修改接收地址，可设置 `OpenTelemetry__JaegerTraceEndpoint`。启用 `OpenTelemetry:OtlpEnabled` 时，日志、指标和追踪统一发送到配置的 OTLP 收集器。
+
 ## 开发约定与许可证
 
-文档与代码注释使用中文；C# 类型、方法和公共属性使用 PascalCase，局部变量使用 camelCase。异步 I/O 使用 `async/await` 并传递 `CancellationToken`，新文件优先使用文件范围命名空间，具体约定见 `AGENTS.md`。
+文档与代码注释使用中文；C# 类型、方法和公共属性使用 PascalCase，局部变量使用 camelCase。
+异步 I/O 使用 `async/await` 并传递 `CancellationToken`，新文件优先使用文件范围命名空间，具体约定见 `AGENTS.md`。
 
 项目采用 MIT 许可证，详见 `LICENSE`。

@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "https": {
+    "My.XXX.AppHosts": {
       "commandName": "Project",
       "dotnetRunMessages": true,
       "applicationUrl": "https://localhost:17251",

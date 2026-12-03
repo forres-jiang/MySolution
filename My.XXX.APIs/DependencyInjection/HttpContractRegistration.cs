@@ -36,10 +36,8 @@ public static class HttpContractRegistration
                 .ToList();
                 //设置返回内容,根据实际情况可以调整返回httpstatus200或400
                 var message = string.Join("|", errors);
-                return new BadRequestObjectResult(new APIResponse<object>(0, message, null,
-                    "Request.ValidationFailed", actionContext.HttpContext.TraceIdentifier));
+                return new BadRequestObjectResult(new APIResponse<object>(0, message, null, "Request.ValidationFailed", actionContext.HttpContext.TraceIdentifier));
             };
         });
-
     }
 }

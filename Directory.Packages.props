@@ -1,47 +1,47 @@
 <Project>
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-  </PropertyGroup>
-  <ItemGroup>
-    <!-- Aspire 编排：宿主、资源集成与编排测试使用同一版本 -->
-    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Redis" Version="17.0.0" />
-    <!-- ServiceDefaults 用：服务发现 + HTTP 弹性管道（替代手写 Polly） -->
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
-    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.0.1" />
-    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.21.0" />
-    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageVersion Include="Scrutor" Version="7.0.0" />
-    <PackageVersion Include="Azure.Identity" Version="1.21.0" />
-    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="StackExchange.Redis" Version="3.4.35" />
-    <PackageVersion Include="FluentResults" Version="4.0.0" />
-    <PackageVersion Include="linq2db.Extensions" Version="6.6.0" />
-    <PackageVersion Include="linq2db.SqlServer" Version="6.6.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="11.0.0" />
-    <PackageVersion Include="Npgsql" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Http.Polly" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageVersion Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
-    <PackageVersion Include="MSTest.TestAdapter" Version="4.5.3" />
-    <PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
-    <PackageVersion Include="Polly" Version="8.9.1" />
-    <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
-    <PackageVersion Include="Serilog.AspNetCore" Version="11.0.0" />
-    <PackageVersion Include="Serilog.Expressions" Version="5.1.0" />
-    <PackageVersion Include="Swashbuckle.AspNetCore" Version="11.0.1" />
-  </ItemGroup>
+	<PropertyGroup>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+	</PropertyGroup>
+	<ItemGroup>
+		<!-- Aspire 编排：宿主、资源集成与编排测试使用同一版本 -->
+		<PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.0" />
+		<PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
+		<PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.0" />
+		<PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.0" />
+		<PackageVersion Include="Aspire.Hosting.Redis" Version="17.0.0" />
+		<!-- ServiceDefaults 用：服务发现 + HTTP 弹性管道（替代手写 Polly） -->
+		<PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
+		<PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.0.1" />
+		<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
+		<PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
+		<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+		<PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
+		<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
+		<PackageVersion Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.21.0" />
+		<PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageVersion Include="Scrutor" Version="7.0.0" />
+		<PackageVersion Include="Azure.Identity" Version="1.21.0" />
+		<PackageVersion Include="coverlet.collector" Version="10.1.1" />
+		<PackageVersion Include="StackExchange.Redis" Version="3.4.35" />
+		<PackageVersion Include="FluentResults" Version="4.0.0" />
+		<PackageVersion Include="linq2db.Extensions" Version="6.6.0" />
+		<PackageVersion Include="linq2db.SqlServer" Version="6.6.0" />
+		<PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
+		<PackageVersion Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="11.0.0" />
+		<PackageVersion Include="Npgsql" Version="11.0.0" />
+		<PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+		<PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0" />
+		<PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+		<PackageVersion Include="Microsoft.Extensions.Http.Polly" Version="11.0.0" />
+		<PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="11.0.0" />
+		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+		<PackageVersion Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
+		<PackageVersion Include="MSTest.TestAdapter" Version="4.5.3" />
+		<PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
+		<PackageVersion Include="Polly" Version="8.9.1" />
+		<PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
+		<PackageVersion Include="Serilog.AspNetCore" Version="11.0.0" />
+		<PackageVersion Include="Serilog.Expressions" Version="5.1.0" />
+		<PackageVersion Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+	</ItemGroup>
 </Project>

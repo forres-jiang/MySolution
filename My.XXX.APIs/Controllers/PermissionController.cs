@@ -5,9 +5,10 @@ using My.XXX.APIs.Contracts.Shared;
 using My.XXX.Application.Authorization.Ports;
 using My.XXX.Domain.Authorization.Policies;
 using Microsoft.AspNetCore.Mvc;
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System;
+
 namespace My.XXX.APIs.Controllers;
 
 [ApiController]

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OpenTelemetry;
+using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -74,6 +75,15 @@ public static class TelemetryRegistration
         if (settings.OtlpEnabled)
         {
             telemetry.UseOtlpExporter();
+        }
+        else if (settings.JaegerTraceEndpoint is { } jaegerTraceEndpoint)
+        {
+            // Jaeger 的 OTLP 接收器只接收追踪，完整遥测由通用收集器接收。
+            telemetry.WithTracing(tracing => tracing.AddOtlpExporter(options =>
+            {
+                options.Endpoint = jaegerTraceEndpoint;
+                options.Protocol = OtlpExportProtocol.HttpProtobuf;
+            }));
         }
         builder.Services.AddHostedService<TelemetryFlushService>();
         return true;
