@@ -13,7 +13,7 @@ public static class PersistenceRegistration
     {
         services.AddScoped<IMenuReadRepository, MenuReadRepository>();
 
-        services.AddScoped<IMenuTransaction>(provider => provider.GetRequiredService<DBContext>());
+        services.AddScoped<IMenuWriteSessionProvider>(provider => provider.GetRequiredService<DBContext>());
         return services;
     }
     public static IServiceCollection AddPersistenceDatabases(this IServiceCollection services, string businessConnection,

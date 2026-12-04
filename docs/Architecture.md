@@ -24,7 +24,7 @@ flowchart TD
 | 层 | 主要职责 | 代表代码 |
 | --- | --- | --- |
 | APIs | 路由、HTTP 请求与响应、异常处理、配置与依赖装配 | `Program`、各控制器、`WireMapper` |
-| Application | 编排业务流程、写入会话、应用模型、存储与外部能力端口 | `MenuCommandService`、`MenuQueryService`、`IMenuTransaction` |
+| Application | 编排业务流程、写入会话、应用模型、存储与外部能力端口 | `MenuCommandService`、`MenuQueryService`、`IMenuWriteSessionProvider` |
 | Domain | 业务状态、输入与状态转换规则、领域错误 | `MenuState`、`MenuHierarchy`、`MenuTransitions`、`DomainResult` |
 | Persistence | LINQ to DB 数据访问、数据库事务、持久化映射、迁移和结构检查 | `DBContext`、`MigrationRunner` |
 | Infrastructure | 加密服务 | `AesEncryptionKey` |
@@ -97,7 +97,7 @@ sequenceDiagram
 
 ## 5. 菜单写入会话
 
-`IMenuTransaction.ExecuteMenus` 使用当前作用域的数据库上下文执行回调。回调结束时关闭写入会话，事务由调用方管理。菜单写入使用固定标识 `anonymous`记录操作者。
+`IMenuWriteSessionProvider.ExecuteMenus` 使用当前作用域的数据库上下文执行回调。回调结束时关闭写入会话，事务由调用方管理。菜单写入使用固定标识 `anonymous`记录操作者。
 
 ## 6. 业务接口访问
 

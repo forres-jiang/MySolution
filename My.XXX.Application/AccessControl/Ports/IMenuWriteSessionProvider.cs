@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace My.XXX.Application.AccessControl.Ports;
 
 /// <summary>为菜单用例提供写入会话。</summary>
-public interface IMenuTransaction
+public interface IMenuWriteSessionProvider
 {
     Task<Result> ExecuteMenus(Func<IMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default);
 }

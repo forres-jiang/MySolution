@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace My.XXX.Application.Menus;
 
 /// <summary>校验菜单命令并执行写入。</summary>
-public sealed class MenuCommandService(IMenuTransaction transaction)
+public sealed class MenuCommandService(IMenuWriteSessionProvider sessionProvider)
 {
     private readonly MenuMutations mutations = new();
 
@@ -66,6 +66,6 @@ public sealed class MenuCommandService(IMenuTransaction transaction)
         }
 
         // 菜单审计字段为必填，匿名请求使用统一的操作人标识。
-        return await transaction.ExecuteMenus(session => operation(session, "anonymous"), cancellationToken);
+        return await sessionProvider.ExecuteMenus(session => operation(session, "anonymous"), cancellationToken);
     }
 }

@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace My.XXX.Persistence;
 
-public partial class DBContext : IMenuTransaction
+public partial class DBContext : IMenuWriteSessionProvider
 {
     private readonly PersistenceMapper mapper = new();
     private bool writing;

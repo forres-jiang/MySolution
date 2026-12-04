@@ -14,10 +14,10 @@ namespace My.XXX.IntegrationTests;
 [TestClass]
 public sealed class ArchitectureBoundaryTests
 {
-    private static readonly HashSet<Type> StoragePorts = typeof(IMenuTransaction).Assembly.GetTypes()
+    private static readonly HashSet<Type> StoragePorts = typeof(IMenuWriteSessionProvider).Assembly.GetTypes()
         .Where(type => type.IsInterface && type.Namespace?.EndsWith(".Ports", StringComparison.Ordinal) == true &&
             (type.Name.EndsWith("Repository", StringComparison.Ordinal) || type.Name.EndsWith("Store", StringComparison.Ordinal) ||
-             type.Name.EndsWith("Transaction", StringComparison.Ordinal) || type.Name.EndsWith("WriteSession", StringComparison.Ordinal)))
+             type.Name.EndsWith("WriteSessionProvider", StringComparison.Ordinal) || type.Name.EndsWith("Transaction", StringComparison.Ordinal) || type.Name.EndsWith("WriteSession", StringComparison.Ordinal)))
         .ToHashSet();
 
     // Anchor the HTTP-adapter namespaces to real types so a rename breaks the build instead of silently matching nothing.

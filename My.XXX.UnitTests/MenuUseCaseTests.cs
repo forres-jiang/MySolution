@@ -102,7 +102,7 @@ public sealed class MenuUseCaseTests
         Assert.IsNull(storage.Rows.Single(menu => menu.Id == 4).UpdatedAt);
     }
 
-    private sealed class Menus : IMenuTransaction, IMenuWriteSession, IMenuReadRepository
+    private sealed class Menus : IMenuWriteSessionProvider, IMenuWriteSession, IMenuReadRepository
     {
         public List<MenuState> Rows = new() { new() { Id = 1, CreatedBy = "test", DisplayName = "root" }, new() { Id = 2, ParentId = 1, DisplayName = "child", CreatedBy = "test" } };
         public bool Entered;
