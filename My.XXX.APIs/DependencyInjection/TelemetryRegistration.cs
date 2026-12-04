@@ -1,9 +1,9 @@
-using My.XXX.APIs.Common.Telemetry;
-using My.XXX.APIs.Configurations;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using My.XXX.APIs.Common.Telemetry;
+using My.XXX.APIs.Configurations;
 using OpenTelemetry;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;

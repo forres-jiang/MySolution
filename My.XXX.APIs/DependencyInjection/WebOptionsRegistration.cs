@@ -1,7 +1,7 @@
-using My.XXX.APIs.Configurations;
-using My.XXX.Infrastructure.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using My.XXX.APIs.Configurations;
+using My.XXX.Infrastructure.Security;
 
 namespace My.XXX.APIs.DependencyInjection;
 

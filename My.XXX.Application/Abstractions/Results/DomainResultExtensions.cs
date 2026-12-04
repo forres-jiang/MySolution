@@ -1,5 +1,5 @@
-using My.XXX.Domain.Abstractions;
 using FluentResults;
+using My.XXX.Domain.Abstractions;
 using System;
 using System.Linq;
 

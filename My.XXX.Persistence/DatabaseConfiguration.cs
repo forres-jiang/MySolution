@@ -1,10 +1,10 @@
+using LinqToDB;
 using LinqToDB.DataProvider.PostgreSQL;
 using LinqToDB.DataProvider.SqlServer;
 using Microsoft.Data.SqlClient;
-using System.Data.Common;
-using LinqToDB;
 using Npgsql;
 using System;
+using System.Data.Common;
 
 namespace My.XXX.Persistence;
 

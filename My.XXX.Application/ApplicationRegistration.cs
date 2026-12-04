@@ -1,6 +1,5 @@
-using My.XXX.Application.Registration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
+using My.XXX.Application.Registration;
 
 namespace My.XXX.Application;
 

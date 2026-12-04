@@ -1,5 +1,5 @@
-using My.XXX.Persistence.Migrations;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using My.XXX.Persistence.Migrations;
 using System;
 using System.Threading;
 using System.Threading.Tasks;

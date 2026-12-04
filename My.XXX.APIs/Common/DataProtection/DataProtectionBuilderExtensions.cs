@@ -1,8 +1,8 @@
-using My.XXX.Infrastructure.Security;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.DataProtection.XmlEncryption;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using My.XXX.Infrastructure.Security;
 using Newtonsoft.Json;
 using System;
 using System.Xml.Linq;

@@ -1,10 +1,9 @@
-using My.XXX.Application.AccessControl.Ports;
-using My.XXX.Application.Menus.Ports;
-using My.XXX.Persistence.Repositories;
 using LinqToDB.Extensions.DependencyInjection;
 using LinqToDB.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
+using My.XXX.Application.AccessControl.Ports;
+using My.XXX.Application.Menus.Ports;
+using My.XXX.Persistence.Repositories;
 
 namespace My.XXX.Persistence;
 

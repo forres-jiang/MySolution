@@ -1,9 +1,8 @@
-using My.XXX.APIs.Configurations;
-using My.XXX.Infrastructure;
-using My.XXX.Infrastructure.Security;
-using My.XXX.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using My.XXX.APIs.Configurations;
+using My.XXX.Infrastructure.Security;
+using My.XXX.Persistence;
 using System;
 
 namespace My.XXX.APIs.DependencyInjection;

@@ -1,8 +1,8 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using My.XXX.APIs;
 using My.XXX.APIs.Common.Mapping;
 using My.XXX.APIs.Common.Responses;
 using My.XXX.Application.AccessControl.Ports;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 using System.Linq;

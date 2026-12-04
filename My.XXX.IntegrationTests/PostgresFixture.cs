@@ -1,7 +1,7 @@
-using My.XXX.Persistence;
-using My.XXX.Persistence.Migrations;
 using LinqToDB;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using My.XXX.Persistence;
+using My.XXX.Persistence.Migrations;
 using System;
 using System.Diagnostics;
 using System.IO;

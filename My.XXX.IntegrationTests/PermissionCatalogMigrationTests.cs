@@ -1,5 +1,5 @@
-using My.XXX.Persistence.Migrations;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using My.XXX.Persistence.Migrations;
 using System;
 using System.Collections.Generic;
 using System.IO;

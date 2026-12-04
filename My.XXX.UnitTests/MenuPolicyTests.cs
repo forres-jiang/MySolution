@@ -1,6 +1,6 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using My.XXX.Domain.Menus.Models;
 using My.XXX.Domain.Menus.Policies;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Collections.Generic;
 
 namespace My.XXX.UnitTests;

@@ -1,6 +1,6 @@
-using My.XXX.APIs.Common.Middleware;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using My.XXX.APIs.Common.Middleware;
 
 namespace My.XXX.APIs.DependencyInjection;
 

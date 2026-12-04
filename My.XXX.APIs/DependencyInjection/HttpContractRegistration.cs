@@ -1,7 +1,7 @@
-using My.XXX.APIs.Contracts.Shared;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using My.XXX.APIs.Contracts.Shared;
 using Newtonsoft.Json;
 using System.Linq;
 

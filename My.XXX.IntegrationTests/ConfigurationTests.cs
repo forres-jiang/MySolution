@@ -1,10 +1,9 @@
-using My.XXX.APIs;
-using My.XXX.Infrastructure.Security;
-using My.XXX.Persistence.Mapping;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using My.XXX.APIs;
+using My.XXX.Infrastructure.Security;
 using System;
 using System.IO;
 using System.Security.Cryptography;

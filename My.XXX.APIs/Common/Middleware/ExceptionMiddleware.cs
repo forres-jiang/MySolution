@@ -1,6 +1,6 @@
-using My.XXX.APIs.Common.Responses;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using My.XXX.APIs.Common.Responses;
 using System;
 using System.Diagnostics;
 using System.Threading.Tasks;

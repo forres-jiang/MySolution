@@ -1,13 +1,12 @@
-#nullable enable
 using My.XXX.Application.Menus.Models;
 using My.XXX.Domain.Menus.Models;
 using Riok.Mapperly.Abstractions;
 using System.Collections.Generic;
 using System.Linq;
+
 namespace My.XXX.Application.Menus.Mapping;
 
-[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target,
-    ThrowOnMappingNullMismatch = false, ThrowOnPropertyMappingNullMismatch = false)]
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, ThrowOnMappingNullMismatch = false, ThrowOnPropertyMappingNullMismatch = false)]
 public partial class ApplicationMapper
 {
     public List<MenuView> ToTreeViews(IEnumerable<MenuNode> nodes) => nodes.Select(node =>
@@ -26,5 +25,6 @@ public partial class ApplicationMapper
     [MapperIgnoreTarget(nameof(MenuView.Actions))]
     [MapperIgnoreTarget(nameof(MenuView.Children))]
     public partial MenuView? ToMenuView(MenuState? source);
+
     public partial List<MenuView> ToMenuViews(IEnumerable<MenuState>? source);
 }

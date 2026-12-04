@@ -1,6 +1,6 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using My.XXX.Persistence.Mapping;
 using My.XXX.Persistence.PersistenceModels;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 
 namespace My.XXX.IntegrationTests;

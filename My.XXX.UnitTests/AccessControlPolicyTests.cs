@@ -1,7 +1,7 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using My.XXX.Domain.Abstractions;
 using My.XXX.Domain.Menus.Models;
 using My.XXX.Domain.Menus.Policies;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 using System.Linq;

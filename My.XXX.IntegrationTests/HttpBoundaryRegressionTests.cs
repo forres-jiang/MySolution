@@ -1,6 +1,3 @@
-using My.XXX.APIs.Common.Mapping;
-using My.XXX.APIs.Contracts.Menus;
-using My.XXX.APIs.DependencyInjection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -13,6 +10,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using My.XXX.APIs.Common.Mapping;
+using My.XXX.APIs.Contracts.Menus;
+using My.XXX.APIs.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;

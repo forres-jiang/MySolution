@@ -1,11 +1,11 @@
+using FluentResults;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using My.XXX.APIs.Common.Responses;
 using My.XXX.APIs.Contracts.Shared;
 using My.XXX.Application.Abstractions.Results;
 using My.XXX.Domain.Abstractions;
 using My.XXX.Domain.Menus.Policies;
-using FluentResults;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace My.XXX.IntegrationTests;
 

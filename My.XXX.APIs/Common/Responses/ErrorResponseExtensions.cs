@@ -1,5 +1,5 @@
-using My.XXX.APIs.Contracts.Shared;
 using Microsoft.AspNetCore.Http;
+using My.XXX.APIs.Contracts.Shared;
 using System;
 using System.Threading;
 using System.Threading.Tasks;

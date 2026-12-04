@@ -1,5 +1,5 @@
-using LinqToDB.Mapping;
 using LinqToDB;
+using LinqToDB.Mapping;
 using System;
 
 namespace My.XXX.Persistence.PersistenceModels;

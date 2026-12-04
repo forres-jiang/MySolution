@@ -1,3 +1,5 @@
+using FluentResults;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using My.XXX.Application.Abstractions;
 using My.XXX.Application.Abstractions.Results;
 using My.XXX.Application.AccessControl.Ports;
@@ -6,8 +8,6 @@ using My.XXX.Application.Menus.Mapping;
 using My.XXX.Application.Menus.Models;
 using My.XXX.Application.Menus.Ports;
 using My.XXX.Domain.Menus.Models;
-using FluentResults;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 using System.Linq;

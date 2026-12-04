@@ -1,6 +1,6 @@
-using My.XXX.Persistence.PersistenceModels;
-using LinqToDB.Data;
 using LinqToDB;
+using LinqToDB.Data;
+using My.XXX.Persistence.PersistenceModels;
 
 namespace My.XXX.Persistence;
 

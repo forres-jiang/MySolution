@@ -1,9 +1,9 @@
-using My.XXX.APIs.Contracts.Shared;
-using My.XXX.Application.Abstractions.Results;
-using My.XXX.Domain.Abstractions;
 using FluentResults;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using My.XXX.APIs.Contracts.Shared;
+using My.XXX.Application.Abstractions.Results;
+using My.XXX.Domain.Abstractions;
 using System;
 using System.Linq;
 

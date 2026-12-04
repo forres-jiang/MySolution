@@ -1,14 +1,16 @@
 using My.XXX.Domain.Menus.Models;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace My.XXX.Application.Menus.Mapping;
 
 internal static class MenuFieldMapping
 {
-    private static readonly IReadOnlyDictionary<string, MenuOptionalField> Fields =
-        new Dictionary<string, MenuOptionalField>(StringComparer.OrdinalIgnoreCase)
+    private static readonly IReadOnlyDictionary<string, MenuOptionalField> Fields = CreateFields();
+
+    private static IReadOnlyDictionary<string, MenuOptionalField> CreateFields()
+    {
+        return new Dictionary<string, MenuOptionalField>(StringComparer.OrdinalIgnoreCase)
         {
             ["Description"] = MenuOptionalField.Description,
             ["Icon"] = MenuOptionalField.Icon,
@@ -18,6 +20,27 @@ internal static class MenuFieldMapping
             ["ActionName"] = MenuOptionalField.Operation,
             ["LinkTarget"] = MenuOptionalField.OpenMode
         };
-    public static List<MenuOptionalField>? ToDomain(List<string>? fields) => fields?.Select(field =>
-        field != null && Fields.TryGetValue(field, out var value) ? value : (MenuOptionalField)(-1)).ToList();
+    }
+
+    public static List<MenuOptionalField>? ToDomain(List<string>? fields)
+    {
+        if (fields == null)
+        {
+            return null;
+        }
+
+        var result = new List<MenuOptionalField>(fields.Count);
+
+        foreach (var field in fields)
+        {
+            if (field == null || !Fields.TryGetValue(field, out var value))
+            {
+                value = (MenuOptionalField)(-1);
+            }
+
+            result.Add(value);
+        }
+
+        return result;
+    }
 }
