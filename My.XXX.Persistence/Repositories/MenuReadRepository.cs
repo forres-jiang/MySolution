@@ -17,11 +17,6 @@ namespace My.XXX.Persistence.Repositories;
 public sealed class MenuReadRepository(DBContext db) : IMenuReadRepository
 {
     private readonly PersistenceMapper mapper = new();
-    private IQueryable<Menus> RoleMenus(List<Guid> roleIds) =>
-        (from rm in db.RoleMenu
-         join m in db.Menus on rm.MenuId equals m.Id
-         where roleIds.Contains(rm.RoleId) && !rm.IsDeleted && !m.IsDeleted
-         select m).Distinct();
     public async Task<MenuState?> Get(int id, CancellationToken cancellationToken = default) => mapper.ToMenuState(await db.Menus.FirstOrDefaultAsync(m => m.Id == id && !m.IsDeleted, cancellationToken));
     public async Task<List<MenuState>> GetMenus(int? parentId = null, List<int>? ids = null, bool? isDisplay = null, CancellationToken cancellationToken = default)
     {
@@ -31,7 +26,6 @@ public sealed class MenuReadRepository(DBContext db) : IMenuReadRepository
         if (isDisplay.HasValue) query = query.Where(m => m.IsDisplay == isDisplay.Value);
         return mapper.ToMenuStates(await query.ToListAsync(cancellationToken));
     }
-    public async Task<List<MenuState>> GetRoleMenuByRoles(List<Guid> roleIds, CancellationToken cancellationToken = default) => mapper.ToMenuStates(await RoleMenus(roleIds).ToListAsync(cancellationToken));
     public async Task<Paged<MenuState>> Search(MenuSearch query, CancellationToken cancellationToken = default)
     {
         var menus = db.Menus.Where(m => !m.IsDeleted);

@@ -1,7 +1,5 @@
 using My.XXX.APIs.Configurations;
 using My.XXX.Infrastructure;
-using My.XXX.Infrastructure.Caching;
-using My.XXX.Infrastructure.Health;
 using My.XXX.Infrastructure.Security;
 using My.XXX.Persistence;
 using Microsoft.Extensions.Configuration;
@@ -22,7 +20,7 @@ public static class StorageRegistration
         return AESHelper.HasCiphertextPrefix(value) ? AESHelper.Decrypt(value, encodedKey) : value;
     }
 
-    public static bool AddDBs(this IServiceCollection services, IConfiguration configuration)
+    public static void AddDBs(this IServiceCollection services, IConfiguration configuration)
     {
         var defaultProvider = DatabaseConfiguration.ParseProvider(configuration["DatabaseProviders:Default"]);
         var connStrings = configuration.GetSection("ConnectionStrings").Get<ConnectionStrings>();
@@ -32,16 +30,5 @@ public static class StorageRegistration
         services.AddPersistenceDatabases(defaultConnection, defaultProvider);
         services.AddPersistenceHealthChecks(defaultConnection, defaultProvider);
 
-        //Redis
-        var redisConfig = configuration.GetSection("RedisConfig").Get<RedisConfig>();
-        var redisConnection = string.IsNullOrWhiteSpace(redisConfig?.ConnectionString) ? null : ResolveConnectionString(redisConfig.ConnectionString, "Redis", configuration["APP_ENCRYPTION_KEY"]);
-        var useCachedPermissionQuery = services.AddPermissionCaching(redisConnection, configuration.GetValue<PermissionDataCache>("AppConfig:PermissionDataCache") == PermissionDataCache.Redis);
-
-        // Redis 仅服务于权限缓存，启用时纳入可降级依赖的诊断检查。
-        if (useCachedPermissionQuery)
-        {
-            services.AddRedisHealthChecks();
-        }
-        return useCachedPermissionQuery;
     }
 }

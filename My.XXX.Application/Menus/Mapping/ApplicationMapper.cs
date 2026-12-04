@@ -13,7 +13,6 @@ public partial class ApplicationMapper
     public List<MenuView> ToTreeViews(IEnumerable<MenuNode> nodes) => nodes.Select(node =>
     {
         var view = ToMenuView(node.Menu)!;
-        view.Checked = node.Checked;
         view.Actions = node.Actions == null ? null : ToTreeViews(node.Actions);
         view.Children = node.Children == null ? null : ToTreeViews(node.Children);
         return view;
@@ -24,7 +23,6 @@ public partial class ApplicationMapper
     [MapProperty("Destination.Resource", nameof(MenuView.ControllerName))]
     [MapProperty("Destination.Operation", nameof(MenuView.ActionName))]
     [MapProperty("Destination.OpenMode", nameof(MenuView.LinkTarget))]
-    [MapperIgnoreTarget(nameof(MenuView.Checked))]
     [MapperIgnoreTarget(nameof(MenuView.Actions))]
     [MapperIgnoreTarget(nameof(MenuView.Children))]
     public partial MenuView? ToMenuView(MenuState? source);

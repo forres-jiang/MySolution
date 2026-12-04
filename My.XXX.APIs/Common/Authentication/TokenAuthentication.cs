@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -78,18 +77,12 @@ public static class TokenAuthentication
                     return;
                 }
                 var active = validation.Value;
-                // 授权始终以当前权限为准，包括管理员被移除的情况。
                 var identity = (ClaimsIdentity)context.Principal!.Identity!;
                 foreach (var claim in identity.Claims.Where(c => c.Type == ClaimTypes.Role || c.Type == ClaimTypes.UserData ||
                     c.Type == ClaimTypes.Name || c.Type == ClaimTypes.Email).ToList())
                 {
                     identity.RemoveClaim(claim);
                 }
-                foreach (var role in active.User.Roles)
-                {
-                    identity.AddClaim(new Claim(ClaimTypes.Role, role));
-                }
-                identity.AddClaim(new Claim(ClaimTypes.UserData, JsonConvert.SerializeObject(new UserClaimsData { RoleIds = new System.Collections.Generic.List<System.Guid>(active.User.RoleIds) })));
                 identity.AddClaim(new Claim(ClaimTypes.Name, active.User.UserName ?? ""));
                 identity.AddClaim(new Claim(ClaimTypes.Email, active.User.Email ?? ""));
             },
@@ -98,11 +91,6 @@ public static class TokenAuthentication
                 context.HandleResponse();
                 await context.Response.WriteErrorAsync(StatusCodes.Status401Unauthorized,
                     "Authentication required.", "Authentication.Required", context.HttpContext.RequestAborted);
-            },
-            OnForbidden = async context =>
-            {
-                await context.Response.WriteErrorAsync(StatusCodes.Status403Forbidden,
-                    "Permission denied.", "Authorization.Forbidden", context.HttpContext.RequestAborted);
             }
         };
     }

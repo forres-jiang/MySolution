@@ -4,7 +4,6 @@ using My.XXX.Application.Authentication.Ports;
 using My.XXX.Domain.Authentication.Models;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
@@ -34,13 +33,8 @@ public sealed class JwtTokenIssuer(IOptions<JwtConfig> options, TimeProvider clo
                 new(ClaimTypes.NameIdentifier, user.UserId),
                 new(ClaimTypes.Name, user.UserName ?? ""),
                 new(ClaimTypes.Email, user.Email ?? ""),
-                new(ClaimTypes.UserData, JsonConvert.SerializeObject(new UserClaimsData { RoleIds = new List<Guid>(user.RoleIds) }))
             };
 
-            foreach (var role in user.Roles)
-            {
-                claims.Add(new Claim(ClaimTypes.Role, role));
-            }
 
             var token = new JwtSecurityToken(config.Issuer, config.Audience + (purpose == "refresh" ? ":refresh" : ""),
                 claims, expires: expiration, signingCredentials: new SigningCredentials(

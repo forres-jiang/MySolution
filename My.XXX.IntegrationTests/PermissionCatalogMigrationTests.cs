@@ -1,4 +1,3 @@
-using My.XXX.Domain.Authorization.Policies;
 using My.XXX.Persistence.Migrations;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
@@ -9,7 +8,7 @@ using System.Text.RegularExpressions;
 
 namespace My.XXX.IntegrationTests;
 
-/// <summary>迁移 003 的 LegacyPath→Code 目录是权限码的手工副本；此测试保证它与领域目录不漂移。</summary>
+/// <summary>验证历史迁移在两种数据库上的映射一致。</summary>
 [TestClass]
 public sealed class PermissionCatalogMigrationTests
 {
@@ -25,22 +24,12 @@ public sealed class PermissionCatalogMigrationTests
     }
 
     [TestMethod]
-    public void StablePermissionMappingsUseCatalogCodes()
+    public void HistoricalMigrationUsesSameCodesAcrossProviders()
     {
         var assembly = typeof(MigrationRunner).Assembly;
         var resources = assembly.GetManifestResourceNames()
             .Where(n => n.Contains("003_stable_permissions", StringComparison.Ordinal)).ToArray();
         Assert.AreEqual(2, resources.Length, "Expected sqlserver and postgresql copies of migration 003.");
-
-        var catalog = PermissionCodes.AllSet;
-        foreach (var resource in resources)
-        {
-            var codes = CodesIn(resource);
-            Assert.IsTrue(codes.Count > 0, $"{resource} contains no permission mapping.");
-            var unknown = codes.Where(code => !catalog.Contains(code)).ToArray();
-            Assert.AreEqual(0, unknown.Length,
-                $"{resource} maps to codes missing from PermissionCodes: {string.Join(", ", unknown)}");
-        }
 
         var sqlServer = CodesIn(resources.First(n => n.EndsWith(".sqlserver.sql", StringComparison.Ordinal)));
         var postgres = CodesIn(resources.First(n => n.EndsWith(".postgresql.sql", StringComparison.Ordinal)));

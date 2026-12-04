@@ -3,11 +3,8 @@ using My.XXX.Application.Abstractions.Results;
 using My.XXX.Application.Authentication;
 using My.XXX.Application.Authentication.Models;
 using My.XXX.Application.Authentication.Ports;
-using My.XXX.Application.Authorization;
 using My.XXX.Application.Menus;
 using My.XXX.Domain.Authentication.Models;
-using My.XXX.Domain.Authorization.Models;
-using My.XXX.Domain.Authorization.Policies;
 using My.XXX.Domain.Menus.Models;
 using My.XXX.Domain.Menus.Policies;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,36 +21,6 @@ namespace My.XXX.UnitTests;
 [TestClass]
 public sealed class CleanArchitectureTests
 {
-    [TestMethod]
-    public async Task AnonymousAndUnprivilegedCallersCannotReachWriteTransactions()
-    {
-        foreach (var user in new UserIdentity?[] { null, new() { UserId = "reader" } })
-        {
-            var authorization = AuthorizationTestSupport.Create(user);
-            // Null storage makes any accidental access fail this test.
-            var results = new[]
-            {
-                await new MenuCommandService(null!,  TimeProvider.System).Remove(new() { 1 }),
-                await new PermissionAdministration(null!, null!, authorization).ReplaceAsync(Guid.NewGuid(), new() { PermissionCodes.MenuGet }),
-                await new RoleMenuAssignmentService(null!, authorization, TimeProvider.System).SetRoleMenus(Guid.NewGuid(), new() { 1 }, RoleMenuChange.Add),
-                await new RoleAccessAdministration(null!, null!, authorization, TimeProvider.System).ReplaceAsync(Guid.NewGuid(), new() { 1 }, new() { PermissionCodes.MenuGet })
-            };
-            foreach (var result in results)
-                Assert.AreEqual(user == null ? "Authentication.Required" : "Authorization.Forbidden", ((BusinessFailure)result.Errors.Single()).Code);
-        }
-    }
-
-    [TestMethod]
-    public async Task CombinedWriteRequiresBothPermissions()
-    {
-        var authorization = AuthorizationTestSupport.Create(new UserIdentity { UserId = "writer", RoleIds = new[] { Guid.NewGuid() } }, PermissionCodes.PermissionsWrite);
-        var result = await new RoleAccessAdministration(null!, null!, authorization, TimeProvider.System)
-            .ReplaceAsync(Guid.NewGuid(), new() { 1 }, new() { PermissionCodes.MenuGet });
-        Assert.AreEqual("Authorization.Forbidden", ((BusinessFailure)result.Errors.Single()).Code);
-        Assert.IsTrue((await authorization.RequireAnyAsync(default, PermissionCodes.PermissionsWrite)).IsSuccess);
-        Assert.IsTrue((await AuthorizationTestSupport.Admin().RequireAnyAsync(default, "unknown")).IsFailed);
-    }
-
     [TestMethod]
     public void MenuTransitionPreservesSnapshotAndValidatesClearingAndHierarchy()
     {

@@ -18,8 +18,6 @@ namespace My.XXX.Application.Authentication
             UserId = user.UserId,
             UserName = user.UserName,
             Email = user.Email,
-            Roles = user.Roles,
-            RoleIds = user.RoleIds
         } : null;
         public DateTime GetTokenExpirationTime() => _currentRequest.TokenExpirationTime;
     }

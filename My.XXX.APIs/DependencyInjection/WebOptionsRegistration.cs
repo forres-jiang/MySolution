@@ -12,17 +12,10 @@ public static class WebOptionsRegistration
     {
         services.AddSingleton(new AesEncryptionKey(configuration["APP_ENCRYPTION_KEY"] ?? ""));
 
-        //AppConfig
-        services.Configure<AppConfig>(configuration.GetSection("AppConfig"));
         //ConnStrings
         services.Configure<ConnectionStrings>(configuration.GetSection("ConnectionStrings"));
         //JWT
         services.Configure<JwtConfig>(configuration.GetSection("JwtConfig"));
         services.Configure<SessionOptions>(configuration.GetSection("JwtConfig"));
-        services.AddOptions<My.XXX.Infrastructure.Caching.PermissionCacheOptions>()
-            .Bind(configuration.GetSection("PermissionCache"))
-            .Validate(o => o.ExpiryInMinutes > 0 && !string.IsNullOrWhiteSpace(o.KeyPrefix),
-                "PermissionCache needs a positive expiry and a key prefix.")
-            .ValidateOnStart();
     }
 }

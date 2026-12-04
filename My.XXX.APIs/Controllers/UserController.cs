@@ -32,6 +32,6 @@ public sealed class UserController(IAuthenticationService authentication, IUserS
         return NoContent();
     }
 
-    [HttpGet("GetRoles")]
-    public APIResponse<UserInfoResponse> GetRoles() => new(1, "Success", WireMapper.Instance.ToUserInfoResponse(users.CurrentUser), traceId: HttpContext.TraceIdentifier);
+    [HttpGet("Me")]
+    public APIResponse<UserInfoResponse> Me() => new(1, "Success", WireMapper.Instance.ToUserInfoResponse(users.CurrentUser), traceId: HttpContext.TraceIdentifier);
 }

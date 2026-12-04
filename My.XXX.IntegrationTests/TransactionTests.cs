@@ -39,130 +39,12 @@ public sealed class TransactionTests
     }
 
     [TestMethod]
-    public async Task MenuWritesDoNotInvalidatePermissions()
+    public async Task MenuWriteInsertsOneRow()
     {
         using var db = Database.Open();
-        var before = await Revision(db);
         var result = await db.ExecuteMenus(async session =>
             Result.OkIf(await session.Insert(Menu(Guid.NewGuid().ToString())) == 1, "insert failed"));
         Assert.IsTrue(result.IsSuccess);
-        Assert.AreEqual(before, await Revision(db));
-    }
-
-    [TestMethod]
-    public async Task CombinedFailureLeavesCompletedWritesAndRevision()
-    {
-        using var db = Database.Open();
-        var before = await Revision(db);
-        var role = Guid.NewGuid();
-        var name = Guid.NewGuid().ToString();
-        var menuResult = await db.ExecuteMenus(async session =>
-        {
-            return Result.OkIf(await session.Insert(Menu(name)) == 1, "菜单写入失败");
-        });
-        Assert.IsTrue(menuResult.IsSuccess);
-        var result = await db.ExecutePermissions(async session =>
-        {
-            await session.ReplaceRolePermissions(role, new() { "menu.get" });
-            return Result.Fail("second operation rejected");
-        });
-        Assert.IsTrue(result.IsFailed);
-        Assert.AreEqual(1, await db.GetTable<Menus>().CountAsync(m => m.DisplayName == name));
-        Assert.AreEqual(1, await db.GetTable<RolePermission>().CountAsync(p => p.RoleId == role));
-        Assert.AreEqual(before + 1, await Revision(db));
-    }
-
-    [TestMethod]
-    public async Task CallerCanRollBackAfterExceptionAndReuseWriteSessionProvider()
-    {
-        using var db = Database.Open();
-        var role = Guid.NewGuid();
-        var before = await Revision(db);
-        await using (var callerTransaction = await db.BeginTransactionAsync())
-        {
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => db.ExecutePermissions(async session =>
-            {
-                await session.ReplaceRolePermissions(role, new() { "menu.get" });
-                throw new InvalidOperationException("模拟写入失败。");
-            }));
-            Assert.AreEqual(before + 1, await Revision(db));
-            await callerTransaction.RollbackAsync();
-        }
-        Assert.AreEqual(before, await Revision(db));
-        Assert.AreEqual(0, await db.GetTable<RolePermission>().CountAsync(p => p.RoleId == role));
-        Assert.IsTrue((await db.ExecutePermissions(async session =>
-        {
-            await session.ReplaceRolePermissions(role, new() { "menu.edit" });
-            return Result.Ok();
-        })).IsSuccess);
-    }
-
-    [TestMethod]
-    public async Task CancellationPropagatesAndLeavesCompletedWrites()
-    {
-        using var db = Database.Open();
-        using var cancelled = new CancellationTokenSource();
-        var role = Guid.NewGuid();
-        var before = await Revision(db);
-        await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => db.ExecutePermissions(async session =>
-        {
-            await session.ReplaceRolePermissions(role, new() { "menu.get" });
-            cancelled.Cancel();
-            return Result.Ok();
-        }, cancelled.Token));
-        Assert.AreEqual(before + 1, await Revision(db));
-        Assert.AreEqual(1, await db.GetTable<RolePermission>().CountAsync(p => p.RoleId == role));
-    }
-
-    [TestMethod]
-    public async Task MenuAndPermissionWritesCanCompleteWhileIndependentMenuWriteIsOpen()
-    {
-        using var menuDb = Database.Open();
-        using var secondMenuDb = Database.Open();
-        using var permissionDb = Database.Open();
-        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var menuTask = menuDb.ExecuteMenus(async session =>
-        {
-            await session.Insert(Menu(Guid.NewGuid().ToString()));
-            entered.SetResult();
-            await release.Task;
-            return Result.Ok();
-        });
-        try
-        {
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            var menuResult = await secondMenuDb.ExecuteMenus(async session =>
-                Result.OkIf(await session.Insert(Menu(Guid.NewGuid().ToString()), timeout.Token) == 1, "菜单写入失败"), timeout.Token);
-            Assert.IsTrue(menuResult.IsSuccess);
-            var result = await permissionDb.ExecutePermissions(async session =>
-            {
-                await session.ReplaceRolePermissions(Guid.NewGuid(), new() { "menu.get" });
-                return Result.Ok();
-            }).WaitAsync(TimeSpan.FromSeconds(5));
-            Assert.IsTrue(result.IsSuccess);
-        }
-        finally
-        {
-            release.TrySetResult();
-            await menuTask;
-        }
-    }
-
-    [TestMethod]
-    public async Task NarrowSessionsRejectOtherCapabilitiesAndExpiredUsage()
-    {
-        using var db = Database.Open();
-        IMenuWriteSession? captured = null;
-        await db.ExecuteMenus(async session =>
-        {
-            captured = session;
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-                ((IPermissionWriteSession)session).ReplaceRolePermissions(Guid.NewGuid(), new()));
-            return Result.Ok();
-        });
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => captured!.LoadMenus());
     }
 
     [TestMethod]
@@ -190,7 +72,6 @@ public sealed class TransactionTests
             UserId = userId,
             UserName = "测试用户",
             Email = "test@example.com",
-            RoleIds = new[] { Guid.NewGuid() }
         }, true);
         await store.CreateSessionAsync(new SessionState
         {
@@ -218,6 +99,4 @@ public sealed class TransactionTests
         CreatedAt = DateTime.Now,
         UpdatedAt = DateTime.Now
     };
-    private static Task<long> Revision(DBContext db) =>
-        db.GetTable<PermissionRevision>().Where(r => r.Id == 1).Select(r => r.Version).SingleAsync();
 }

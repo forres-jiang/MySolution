@@ -30,8 +30,6 @@ public sealed class ConfigurationTests
         Assert.AreEqual("alice", legacy.UserId);
         Assert.IsNull(legacy.UserName);
         Assert.IsNull(legacy.Email);
-        Assert.AreEqual(0, legacy.Roles.Count);
-        Assert.AreEqual(0, legacy.RoleIds.Count);
         var restored = IdentitySnapshot.Read(IdentitySnapshot.Write(legacy));
         Assert.AreEqual(legacy.UserId, restored.UserId);
     }
@@ -64,7 +62,6 @@ public sealed class ConfigurationTests
                 JwtConfig = new { Secret = new string('x', 32), Issuer = "file-issuer", Audience = "test", ExpiryInMinutes = 5, RefreshExpiryInMinutes = 60 },
                 DatabaseProviders = new { Default = "PostgreSQL" },
                 ConnectionStrings = new { Default = AESHelper.Encrypt(connection, key) },
-                PermissionCache = new { KeyPrefix = "test", ExpiryInMinutes = 5 },
                 DataProtection = new { KeyPath = Path.Combine(root, "keys") }
             }));
             var args = new[] { "--contentRoot", root, "--environment", "Testing", "--JwtConfig:Issuer", "command-line-issuer" };

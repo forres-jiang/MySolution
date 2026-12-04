@@ -25,7 +25,7 @@ public sealed class MenuUseCaseTests
     public async Task PublicCommandEntryRejectsInvalidHierarchyInsideTransaction()
     {
         var storage = new Menus();
-        var service = new MenuCommandService(storage, TimeProvider.System);
+        var service = new MenuCommandService(storage, new CurrentUser());
         var result = await service.Update(new MenuModification { Id = 1, ParentId = 2 });
         Assert.IsTrue(storage.Entered);
         Assert.AreEqual("Menu.InvalidParent", ((BusinessFailure)result.Errors.Single()).Code);
@@ -40,29 +40,26 @@ public sealed class MenuUseCaseTests
     public async Task PublicCommandEntryValidatesAndStampsAllowedChanges()
     {
         var storage = new Menus();
-        var clock = new FixedClock();
-        var service = new MenuCommandService(storage, clock);
+        var service = new MenuCommandService(storage, new CurrentUser());
         var result = await service.Update(new MenuModification { Id = 2, DisplayName = " updated " });
         Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual(1, storage.Writes);
         Assert.IsNotNull(storage.Written);
         Assert.AreEqual("updated", storage.Written.DisplayName);
         Assert.AreEqual("alice", storage.Written.UpdatedBy);
-        Assert.AreEqual(clock.GetUtcNow().UtcDateTime, storage.Written.UpdatedAt);
+        Assert.AreEqual(DateTimeKind.Utc, storage.Written.UpdatedAt?.Kind);
         Assert.AreEqual(0, storage.FullReads);
     }
 
     [TestMethod]
-    public async Task QueryBuildsCheckedTreeWithoutChangingStoredState()
+    public async Task QueryBuildsTreeWithoutChangingStoredState()
     {
         var storage = new Menus();
-        var query = new MenuQueryService(storage, new ApplicationMapper(), AuthorizationTestSupport.Admin());
-        var result = await query.GetMenuTreeCheckedByRoles(new() { Guid.NewGuid() });
+        var query = new MenuQueryService(storage, new ApplicationMapper());
+        var result = await query.GetTreeMenus(null);
         Assert.IsTrue(result.IsSuccess);
         var tree = result.Value;
         Assert.AreEqual(1, tree.Count);
-        Assert.IsFalse(tree[0].Checked);
-        Assert.IsTrue(tree[0].Children!.Single().Checked);
         Assert.AreEqual(2, tree[0].Children!.Single().Id);
         tree[0].DisplayName = "client edit";
         Assert.AreEqual("root", storage.Rows[0].DisplayName);
@@ -73,7 +70,7 @@ public sealed class MenuUseCaseTests
     {
         var storage = new Menus();
         storage.Rows[1] = storage.Rows[1] with { Destination = new MenuDestination("/old", "old-view", "old-resource", "old-operation", "_blank") };
-        var service = new MenuCommandService(storage, new FixedClock());
+        var service = new MenuCommandService(storage, new CurrentUser());
         var result = await service.Update(new MenuModification { Id = 2, ControllerName = " new-resource ", ClearFields = new() { "url", "Component" } });
         Assert.IsTrue(result.IsSuccess);
         Assert.IsNotNull(storage.Written);
@@ -96,14 +93,14 @@ public sealed class MenuUseCaseTests
         storage.Rows[1] = original;
         storage.Rows.Add(original with { Id = 3, Number = 1 });
         storage.Rows.Add(original with { Id = 4, Number = 2 });
-        var clock = new FixedClock();
-        var service = new MenuCommandService(storage, clock);
+        var service = new MenuCommandService(storage, new CurrentUser());
 
         Assert.IsTrue((await service.UpdateSort(new MenuReorderCommand(2, 0, 3))).IsSuccess);
         Assert.AreEqual(0, storage.Writes);
         Assert.IsTrue((await service.UpdateSort(new MenuReorderCommand(2, 3, 4))).IsSuccess);
         CollectionAssert.AreEquivalent(new[] { 2, 3 }, storage.Updates.Select(menu => menu.Id).ToArray());
-        Assert.IsTrue(storage.Updates.All(menu => menu.UpdatedAt == clock.GetUtcNow().UtcDateTime));
+        var timestamp = storage.Updates.Select(menu => menu.UpdatedAt).Distinct().Single();
+        Assert.AreEqual(DateTimeKind.Utc, timestamp?.Kind);
         Assert.IsNull(storage.Rows.Single(menu => menu.Id == 4).UpdatedAt);
     }
 
@@ -111,12 +108,7 @@ public sealed class MenuUseCaseTests
     {
         public UserIdentity User { get; } = new() { UserId = "alice" };
     }
-    private sealed class FixedClock : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => new(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
-        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.CreateCustomTimeZone("test-east", TimeSpan.FromHours(8), "test-east", "test-east");
-    }
-    private sealed class Menus : IMenuTransaction, IRoleMenuTransaction, IPermissionTransaction, IMenuWriteSession, IMenuReadRepository
+    private sealed class Menus : IMenuTransaction, IMenuWriteSession, IMenuReadRepository
     {
         public List<MenuState> Rows = new() { new() { Id = 1, CreatedBy = "test", DisplayName = "root" }, new() { Id = 2, ParentId = 1, DisplayName = "child", CreatedBy = "test" } };
         public bool Entered;
@@ -128,8 +120,6 @@ public sealed class MenuUseCaseTests
             Entered = true;
             return await operation(this);
         }
-        public Task<Result> ExecuteRoleMenus(Func<IRoleMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<Result> ExecutePermissions(Func<IPermissionWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public int FullReads;
         public Task<List<MenuState>> LoadMenus(CancellationToken cancellationToken = default) { FullReads++; return Task.FromResult(Rows); }
         public Task<List<MenuStructure>> LoadMenuStructure(CancellationToken cancellationToken = default) =>
@@ -147,6 +137,5 @@ public sealed class MenuUseCaseTests
         public Task<MenuState?> Get(int id, CancellationToken cancellationToken = default) => Task.FromResult(Rows.SingleOrDefault(row => row.Id == id));
         public Task<Paged<MenuState>> Search(MenuSearch query, CancellationToken cancellationToken = default) => Task.FromResult(Paged<MenuState>.Create(Rows, Rows.Count));
         public Task<List<MenuState>> GetMenus(int? parentId = null, List<int>? ids = null, bool? isDisplay = null, CancellationToken cancellationToken = default) => Task.FromResult(Rows);
-        public Task<List<MenuState>> GetRoleMenuByRoles(List<Guid> roleIds, CancellationToken cancellationToken = default) => Task.FromResult(new List<MenuState> { Rows[1] });
     }
 }

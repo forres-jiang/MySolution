@@ -40,9 +40,6 @@ public sealed class ArchitectureTests
         var forbidden = new[] { "ControllerName", "ActionName", "Component", "LinkTarget" };
         foreach (var type in new[] { typeof(My.XXX.Domain.Menus.Models.MenuState), typeof(My.XXX.Domain.Menus.Models.MenuUpdate) })
             Assert.IsFalse(type.GetProperties().Any(property => forbidden.Contains(property.Name)));
-        var catalog = (System.Collections.Generic.ISet<string>)My.XXX.Domain.Authorization.Policies.PermissionCodes.AllSet;
-        Assert.ThrowsExactly<NotSupportedException>(() => catalog.Add("test.invalid"));
-        Assert.IsFalse(catalog.Contains("test.invalid"));
     }
 
     private static string Root()

@@ -8,7 +8,6 @@
 		<PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
 		<PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.0" />
 		<PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.0" />
-		<PackageVersion Include="Aspire.Hosting.Redis" Version="17.0.0" />
 		<!-- ServiceDefaults 用：服务发现 + HTTP 弹性管道（替代手写 Polly） -->
 		<PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
 		<PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.0.1" />
@@ -22,7 +21,6 @@
 		<PackageVersion Include="Scrutor" Version="7.0.0" />
 		<PackageVersion Include="Azure.Identity" Version="1.21.0" />
 		<PackageVersion Include="coverlet.collector" Version="10.1.1" />
-		<PackageVersion Include="StackExchange.Redis" Version="3.4.35" />
 		<PackageVersion Include="FluentResults" Version="4.0.0" />
 		<PackageVersion Include="linq2db.Extensions" Version="6.6.0" />
 		<PackageVersion Include="linq2db.SqlServer" Version="6.6.0" />

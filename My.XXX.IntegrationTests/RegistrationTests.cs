@@ -1,9 +1,6 @@
 using My.XXX.APIs;
-using My.XXX.APIs.Common.Authorization;
 using My.XXX.Application.Authentication.Ports;
 using My.XXX.Application.AccessControl.Ports;
-using My.XXX.Application.Authorization;
-using My.XXX.Application.Authorization.Ports;
 using My.XXX.Application.Menus;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -44,8 +41,6 @@ public sealed class RegistrationTests
                 ["JwtConfig:Audience"] = "test",
                 ["JwtConfig:ExpiryInMinutes"] = "5",
                 ["JwtConfig:RefreshExpiryInMinutes"] = "60",
-                ["PermissionCache:KeyPrefix"] = "test",
-                ["PermissionCache:ExpiryInMinutes"] = "5",
                 ["DatabaseProviders:Default"] = "PostgreSQL",
                 ["ConnectionStrings:Default"] = "Host=127.0.0.1;Port=1;Database=test;Username=test;Timeout=1",
                 ["DataProtection:KeyPath"] = Path.Combine(root.FullName, ".test-artifacts", "registration-keys")
@@ -54,11 +49,7 @@ public sealed class RegistrationTests
         });
         await using var scope = app.Services.CreateAsyncScope();
         var provider = scope.ServiceProvider;
-        var transaction = provider.GetRequiredService<IMenuTransaction>();
-        Assert.AreSame<object>(transaction, provider.GetRequiredService<IRoleMenuTransaction>());
-        Assert.AreSame<object>(transaction, provider.GetRequiredService<IPermissionTransaction>());
-        foreach (var service in new[] { typeof(MenuCommandService), typeof(MenuQueryService), typeof(RoleAccessAdministration),
-            typeof(RoleMenuAssignmentService), typeof(IPermissionAdministration), typeof(IPermissionQuery),
+        foreach (var service in new[] { typeof(MenuCommandService), typeof(MenuQueryService),
             typeof(IAuthenticationService), typeof(ISessionService) })
             Assert.IsNotNull(provider.GetRequiredService(service));
         foreach (var controller in typeof(Program).Assembly.GetExportedTypes().Where(type => !type.IsAbstract && typeof(ControllerBase).IsAssignableFrom(type)))
@@ -67,8 +58,22 @@ public sealed class RegistrationTests
         var schemes = await provider.GetRequiredService<IAuthenticationSchemeProvider>().GetAllSchemesAsync();
         CollectionAssert.AreEquivalent(new[] { "Bearer", "Refresh" }, schemes.Select(scheme => scheme.Name).ToArray());
         var policies = provider.GetRequiredService<IAuthorizationPolicyProvider>();
-        Assert.IsNotNull(await policies.GetFallbackPolicyAsync());
-        Assert.IsTrue((await policies.GetPolicyAsync("Permissions"))!.Requirements.Any(requirement => requirement is PermissionsRequirement));
+        var authorization = provider.GetRequiredService<IAuthorizationService>();
+        var anonymous = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity());
+        var signedIn = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity("Bearer"));
+        var endpoints = ((Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)app).DataSources
+            .SelectMany(source => source.Endpoints)
+            .Where(endpoint => endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>() != null)
+            .ToList();
+        Assert.IsTrue(endpoints.Count > 0);
+        foreach (var endpoint in endpoints)
+        {
+            Assert.IsNull(endpoint.Metadata.GetMetadata<IAllowAnonymous>(), endpoint.DisplayName);
+            var policy = await AuthorizationPolicy.CombineAsync(policies, endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>());
+            Assert.IsNotNull(policy);
+            Assert.IsFalse((await authorization.AuthorizeAsync(anonymous, endpoint, policy)).Succeeded, endpoint.DisplayName);
+            Assert.IsTrue((await authorization.AuthorizeAsync(signedIn, endpoint, policy)).Succeeded, endpoint.DisplayName);
+        }
     }
 }
 

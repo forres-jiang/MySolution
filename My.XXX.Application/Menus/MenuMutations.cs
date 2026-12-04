@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 namespace My.XXX.Application.Menus;
 
 /// <summary>编排菜单存储与领域策略。依赖数据库状态的校验与写入在同一事务内执行。</summary>
-internal sealed class MenuMutations(TimeProvider clock)
+internal sealed class MenuMutations
 {
     public async Task<Result> Add(IMenuWriteSession session, MenuCreation input, string userId, CancellationToken cancellationToken = default)
     {
@@ -29,19 +29,18 @@ internal sealed class MenuMutations(TimeProvider clock)
             return Result.Fail(MenuErrors.InvalidParent().ToError());
         }
 
-        var now = clock.GetUtcNow().UtcDateTime;
+        var now = DateTime.UtcNow;
 
         var menu = new MenuState
         {
             DisplayName = input.DisplayName.Trim(),
             Description = input.Description,
             Icon = input.Icon,
-            Destination = new MenuDestination(input.Url, input.Component, input.ControllerName?.Trim(),
-                input.ActionName?.Trim(), input.LinkTarget),
+            Destination = new MenuDestination(input.Url, input.Component, input.ControllerName?.Trim(), input.ActionName?.Trim(), input.LinkTarget),
             Number = input.Number,
             ParentId = input.ParentId,
             IsDisplay = input.IsDisplay,
-            IsAction = false, //input.IsAction.Value,
+            IsAction = false,
             CreatedBy = userId,
             UpdatedBy = userId,
             CreatedAt = now,
@@ -73,7 +72,7 @@ internal sealed class MenuMutations(TimeProvider clock)
             ParentId = input.ParentId,
             IsDisplay = input.IsDisplay,
             IsAction = input.IsAction,
-        }, userId, clock.GetUtcNow().UtcDateTime).ToResult();
+        }, userId, DateTime.UtcNow).ToResult();
         if (transition.IsFailed) return Result.Fail(transition.Errors);
         var menu = transition.Value;
         return Result.OkIf((await session.Update(menu, cancellationToken)) == 1, MenuErrors.WriteFailed().ToError());
@@ -87,7 +86,7 @@ internal sealed class MenuMutations(TimeProvider clock)
         var menus = await session.LoadMenuStructure(cancellationToken);
         var decision = MenuRemoval.Validate(menus, selected).ToResult();
         if (decision.IsFailed) return decision;
-        return Result.OkIf((await session.Remove(selected, userId, clock.GetUtcNow().UtcDateTime, cancellationToken)) == selected.Count, MenuErrors.WriteFailed().ToError());
+        return Result.OkIf((await session.Remove(selected, userId, DateTime.UtcNow, cancellationToken)) == selected.Count, MenuErrors.WriteFailed().ToError());
     }
 
     public async Task<Result> Move(IMenuWriteSession session, MenuReorderCommand input, string userId, CancellationToken cancellationToken = default)
@@ -98,7 +97,7 @@ internal sealed class MenuMutations(TimeProvider clock)
         var current = order.First(m => m.Id == input.CurrentId);
         if (!MenuHierarchy.CanPlace(menus, current.Id, current.ParentId, current.IsAction)) return Result.Fail(MenuErrors.InvalidParent().ToError());
         var originalById = menus.ToDictionary(menu => menu.Id);
-        var timestamp = clock.GetUtcNow().UtcDateTime;
+        var timestamp = DateTime.UtcNow;
         for (var index = 0; index < order.Count; index++)
         {
             var candidate = order[index];
@@ -124,5 +123,4 @@ internal sealed class MenuMutations(TimeProvider clock)
         : MenuInputRules.Modify(input.Id, input.ParentId, input.Number, MenuFieldMapping.ToDomain(input.ClearFields)).ToResult();
 
     public static Result ValidateRemove(List<int> ids) => MenuRemoval.ValidateSelection(ids).ToResult();
-
 }

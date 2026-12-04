@@ -13,8 +13,6 @@ public sealed class IdentitySnapshot
     public string? UserId { get; set; }
     public string? UserName { get; set; }
     public string? Email { get; set; }
-    public List<string>? Roles { get; set; }
-    public List<Guid>? RoleIds { get; set; }
 
     public static string Write(UserIdentity user) => JsonConvert.SerializeObject(new IdentitySnapshot
     {
@@ -22,8 +20,6 @@ public sealed class IdentitySnapshot
         UserId = user.UserId,
         UserName = user.UserName,
         Email = user.Email,
-        Roles = new(user.Roles),
-        RoleIds = new(user.RoleIds)
     });
 
     public static UserIdentity Read(string json)
@@ -43,8 +39,6 @@ public sealed class IdentitySnapshot
             UserId = snapshot.UserId,
             UserName = snapshot.UserName,
             Email = snapshot.Email,
-            Roles = snapshot.Roles ?? new(),
-            RoleIds = snapshot.RoleIds ?? new()
         };
     }
 }

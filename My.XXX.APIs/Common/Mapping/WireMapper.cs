@@ -19,9 +19,6 @@ public sealed partial class WireMapper
         UserId = view.UserId,
         UserName = view.UserName ?? string.Empty,
         Email = view.Email ?? string.Empty,
-        Roles = [.. view.Roles],
-        RoleIds = [.. view.RoleIds],
-        Menus = []
     };
 
     public partial MenuCreation? ToMenuCreation(CreateMenuRequest? model);
@@ -36,13 +33,11 @@ public sealed partial class WireMapper
     public partial MenuTreeResponse? ToMenuTreeResponse(MenuView? view);
     public partial List<MenuTreeResponse> ToMenuTreeResponses(IEnumerable<MenuView>? views);
 
-    [MapperIgnoreSource(nameof(MenuView.Checked))]
     [MapperIgnoreSource(nameof(MenuView.Actions))]
     [MapperIgnoreSource(nameof(MenuView.Children))]
     public partial MenuResponse? ToMenuResponse(MenuView? view);
     public partial List<MenuResponse> ToMenuResponses(IEnumerable<MenuView>? views);
 
-    [MapperIgnoreSource(nameof(MenuView.Checked))]
     [MapperIgnoreSource(nameof(MenuView.Actions))]
     [MapperIgnoreSource(nameof(MenuView.Children))]
     public partial MenuSearchPickerResponse? ToMenuSearchPicker(MenuView? view);

@@ -78,8 +78,8 @@ public sealed class TelemetryTests
         builder.Logging.AddOpenTelemetry(logging => logging.AddProcessor(new SimpleLogRecordExportProcessor(logs)));
         builder.Host.UseSerilog((context, logger) => logger.MinimumLevel.Information(), writeToProviders: true);
         await using var app = builder.Build();
-        using var meter = new Meter("My.XXX.Authorization");
-        var hits = meter.CreateCounter<long>("permissions.cache.hits");
+        using var meter = new Meter("My.XXX.Authentication");
+        var hits = meter.CreateCounter<long>("authentication.test.requests");
         var sessions = new MeasuredSessionService(new Sessions());
         string address = "";
         app.MapGet("/target", () => "ok");
@@ -117,7 +117,7 @@ public sealed class TelemetryTests
             Assert.IsTrue(logs.Items.Any(log => log.Message == "Telemetry correlation probe" && log.TraceId == server.TraceId));
             Assert.IsTrue(metrics.Items.Contains("http.server.request.duration"));
             Assert.IsTrue(metrics.Items.Contains("authentication.validation.duration"));
-            Assert.IsTrue(metrics.Items.Contains("permissions.cache.hits"));
+            Assert.IsTrue(metrics.Items.Contains("authentication.test.requests"));
             var resource = app.Services.GetRequiredService<TracerProvider>().GetResource().Attributes.ToDictionary(pair => pair.Key, pair => pair.Value);
             Assert.AreEqual("telemetry-test", resource["service.name"]);
             Assert.AreEqual("TelemetryTest", resource["deployment.environment.name"]);
@@ -167,8 +167,8 @@ public sealed class TelemetryTests
             var traces = app.Services.GetRequiredService<TracerProvider>();
             var metrics = app.Services.GetRequiredService<MeterProvider>();
             using var source = new ActivitySource("My.XXX.OTLPTest");
-            using var meter = new Meter("My.XXX.Authorization");
-            var counter = meter.CreateCounter<long>("permissions.otlp.probe");
+            using var meter = new Meter("My.XXX.Authentication");
+            var counter = meter.CreateCounter<long>("authentication.otlp.probe");
             using (source.StartActivity("otlp-test-span"))
             {
                 counter.Add(1);
@@ -179,7 +179,7 @@ public sealed class TelemetryTests
             await app.StopAsync();
             await app.DisposeAsync();
             Assert.IsTrue(received.Any(item => item.Path.EndsWith("/traces") && item.Body.Contains("otlp-test-span")));
-            Assert.IsTrue(received.Any(item => item.Path.EndsWith("/metrics") && item.Body.Contains("permissions.otlp.probe")));
+            Assert.IsTrue(received.Any(item => item.Path.EndsWith("/metrics") && item.Body.Contains("authentication.otlp.probe")));
             Assert.IsTrue(received.Any(item => item.Path.EndsWith("/logs") && item.Body.Contains("OTLP log probe")), string.Join(", ", received.Select(item => item.Path)));
         }
         finally { await receiver.StopAsync(); }

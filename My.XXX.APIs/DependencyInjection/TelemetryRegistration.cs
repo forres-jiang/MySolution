@@ -59,7 +59,7 @@ public static class TelemetryRegistration
                     .AddHttpClientInstrumentation()
                     .AddRuntimeInstrumentation()
                     .AddSqlClientInstrumentation()
-                    .AddMeter("Npgsql", "My.XXX.Authentication", "My.XXX.Authorization");
+                    .AddMeter("Npgsql", "My.XXX.Authentication");
             });
 
         // Serilog 已向此提供程序转发日志，移除默认提供程序以避免重复输出。

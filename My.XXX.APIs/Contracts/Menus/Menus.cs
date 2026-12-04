@@ -54,7 +54,6 @@ public class MenuResponse
 /// </summary>
 public class MenuTreeResponse : MenuResponse
 {
-    public bool Checked { get; set; }
     public List<MenuTreeResponse>? Actions { get; set; }
     public List<MenuTreeResponse>? Children { get; set; }
 }

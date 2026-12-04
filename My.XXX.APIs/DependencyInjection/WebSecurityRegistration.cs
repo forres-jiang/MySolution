@@ -1,4 +1,3 @@
-using My.XXX.APIs.Common.Authorization;
 using My.XXX.APIs.Configurations;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -14,16 +13,8 @@ public static class WebSecurityRegistration
 {
     public static void AddWebSecurity(this IServiceCollection services, IConfiguration configuration)
     {
-        //权限
         services.AddAuthorizationBuilder()
-            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
-            .AddPolicy("Permissions", polic =>
-            {
-                polic.RequireAuthenticatedUser();
-                polic.AddRequirements(new PermissionsRequirement(PolicyType.Default));
-            });
-
-        services.AddScoped<IAuthorizationHandler, PermissionsHandler>();
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
         services.AddDataProtection()
             .SetApplicationName(configuration["DataProtection:ApplicationName"] ?? "XXX")

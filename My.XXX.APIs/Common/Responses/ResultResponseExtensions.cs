@@ -50,7 +50,6 @@ public static class ResultResponseExtensions
         BusinessErrorKind.NotFound => StatusCodes.Status404NotFound,
         BusinessErrorKind.Conflict => StatusCodes.Status409Conflict,
         BusinessErrorKind.Unauthorized => StatusCodes.Status401Unauthorized,
-        BusinessErrorKind.Forbidden => StatusCodes.Status403Forbidden,
         _ => StatusCodes.Status400BadRequest
     };
 }

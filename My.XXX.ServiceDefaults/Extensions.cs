@@ -19,7 +19,7 @@ public static class Extensions
         builder.Services.AddHealthChecks()
             .AddCheck("self", () => HealthCheckResult.Healthy(), ["live"]);
 
-        // 允许通过逻辑名（例如 "redis"、"postgres"）解析实际端点，AppHost 会自动注入。
+        // 允许通过逻辑名（例如 "postgres"）解析实际端点，AppHost 会自动注入。
         builder.Services.AddServiceDiscovery();
 
         // 为所有 HttpClient 加上标准弹性管道（重试 + 熔断 + 超时），替代手写 Polly。

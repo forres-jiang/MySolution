@@ -13,12 +13,11 @@ public sealed class MenuSchemaHealthCheck(DBContext db) : IHealthCheck
         try
         {
             await db.Menus.AnyAsync(cancellationToken);
-            await db.RoleMenu.AnyAsync(cancellationToken);
             return HealthCheckResult.Healthy();
         }
         catch (Exception ex)
         {
-            return HealthCheckResult.Unhealthy("菜单或角色菜单表不可用，请检查数据库迁移。", ex);
+            return HealthCheckResult.Unhealthy("菜单表不可用，请检查数据库迁移。", ex);
         }
     }
 }

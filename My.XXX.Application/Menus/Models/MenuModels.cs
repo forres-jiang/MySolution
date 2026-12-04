@@ -62,7 +62,6 @@ public sealed class MenuView
     public DateTime CreatedAt { get; set; }
     public string? UpdatedBy { get; set; }
     public DateTime? UpdatedAt { get; set; }
-    public bool Checked { get; set; }
     public List<MenuView>? Actions { get; set; }
     public List<MenuView>? Children { get; set; }
 }

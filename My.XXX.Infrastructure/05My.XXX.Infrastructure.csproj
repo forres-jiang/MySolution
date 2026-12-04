@@ -18,7 +18,6 @@
   <ItemGroup>
     <PackageReference Include="FluentResults" />
     <PackageReference Include="Riok.Mapperly" PrivateAssets="all" />
-    <PackageReference Include="StackExchange.Redis" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
     <PackageReference Include="Newtonsoft.Json" />

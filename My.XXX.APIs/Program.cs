@@ -1,9 +1,6 @@
 using My.XXX.APIs.Common.Middleware;
 using My.XXX.APIs.DependencyInjection;
 using My.XXX.Application;
-using My.XXX.Application.Authorization.Ports;
-using My.XXX.Infrastructure;
-using My.XXX.Infrastructure.Caching;
 using My.XXX.Persistence;
 using My.XXX.ServiceDefaults;
 using Microsoft.AspNetCore.Builder;
@@ -73,16 +70,11 @@ public class Program
 
         builder.Services.AddConfiguration(builder.Configuration);
         builder.Services.AddDefaultService(builder.Configuration);
-        var usePermissionCache = builder.Services.AddDBs(builder.Configuration);
+        builder.Services.AddDBs(builder.Configuration);
         builder.Services.AddApplicationServices();
         builder.Services.AddRepositories();
-        builder.Services.AddExternalAdapters();
         builder.Services.AddWebAdapters();
         builder.Services.Decorate<Application.Authentication.Ports.ISessionService, Infrastructure.Authentication.MeasuredSessionService>();
-        if (usePermissionCache)
-        {
-            builder.Services.Decorate<IPermissionStore, CachedPermissionStore>();
-        }
 
         var app = builder.Build();
         app.UseForwardedHeaders();

@@ -12,8 +12,4 @@ public partial class DBContext : DataConnection
     /// </summary>
     internal ITable<Menus> Menus => this.GetTable<Menus>();
 
-    /// <summary>
-    /// 
-    /// </summary>
-    internal ITable<RoleMenu> RoleMenu => this.GetTable<RoleMenu>();
 }
