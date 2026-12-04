@@ -1,9 +1,11 @@
 using My.XXX.APIs;
-using My.XXX.Application.Authentication.Ports;
-using My.XXX.Application.AccessControl.Ports;
 using My.XXX.Application.Menus;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,7 +17,6 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
-using IAuthenticationService = My.XXX.Application.Authentication.Ports.IAuthenticationService;
 
 namespace My.XXX.IntegrationTests;
 
@@ -23,7 +24,7 @@ namespace My.XXX.IntegrationTests;
 public sealed class RegistrationTests
 {
     [TestMethod]
-    public async Task CompositionRootResolvesUseCasesControllersAndHttpPolicies()
+    public async Task MenuApiAcceptsAnonymousRequests()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root != null && !File.Exists(Path.Combine(root.FullName, "MySolution.sln"))) root = root.Parent;
@@ -32,15 +33,11 @@ public sealed class RegistrationTests
 
         await using var app = Program.CreateApplication(new[] { "--contentRoot", Path.Combine(root.FullName, "My.XXX.APIs"), "--environment", "Development" }, builder =>
         {
+            builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Configuration.Sources.Clear();
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["APP_ENCRYPTION_KEY"] = encryptionKey,
-                ["JwtConfig:Secret"] = new string('x', 32),
-                ["JwtConfig:Issuer"] = "test",
-                ["JwtConfig:Audience"] = "test",
-                ["JwtConfig:ExpiryInMinutes"] = "5",
-                ["JwtConfig:RefreshExpiryInMinutes"] = "60",
                 ["DatabaseProviders:Default"] = "PostgreSQL",
                 ["ConnectionStrings:Default"] = "Host=127.0.0.1;Port=1;Database=test;Username=test;Timeout=1",
                 ["DataProtection:KeyPath"] = Path.Combine(root.FullName, ".test-artifacts", "registration-keys")
@@ -49,32 +46,25 @@ public sealed class RegistrationTests
         });
         await using var scope = app.Services.CreateAsyncScope();
         var provider = scope.ServiceProvider;
-        foreach (var service in new[] { typeof(MenuCommandService), typeof(MenuQueryService),
-            typeof(IAuthenticationService), typeof(ISessionService) })
+        foreach (var service in new[] { typeof(MenuCommandService), typeof(MenuQueryService) })
             Assert.IsNotNull(provider.GetRequiredService(service));
         foreach (var controller in typeof(Program).Assembly.GetExportedTypes().Where(type => !type.IsAbstract && typeof(ControllerBase).IsAssignableFrom(type)))
             Assert.IsNotNull(ActivatorUtilities.CreateInstance(provider, controller));
 
-        var schemes = await provider.GetRequiredService<IAuthenticationSchemeProvider>().GetAllSchemesAsync();
-        CollectionAssert.AreEquivalent(new[] { "Bearer", "Refresh" }, schemes.Select(scheme => scheme.Name).ToArray());
-        var policies = provider.GetRequiredService<IAuthorizationPolicyProvider>();
-        var authorization = provider.GetRequiredService<IAuthorizationService>();
-        var anonymous = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity());
-        var signedIn = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity("Bearer"));
-        var endpoints = ((Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)app).DataSources
-            .SelectMany(source => source.Endpoints)
-            .Where(endpoint => endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>() != null)
-            .ToList();
-        Assert.IsTrue(endpoints.Count > 0);
-        foreach (var endpoint in endpoints)
+        await app.StartAsync();
+        try
         {
-            Assert.IsNull(endpoint.Metadata.GetMetadata<IAllowAnonymous>(), endpoint.DisplayName);
-            var policy = await AuthorizationPolicy.CombineAsync(policies, endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>());
-            Assert.IsNotNull(policy);
-            Assert.IsFalse((await authorization.AuthorizeAsync(anonymous, endpoint, policy)).Succeeded, endpoint.DisplayName);
-            Assert.IsTrue((await authorization.AuthorizeAsync(signedIn, endpoint, policy)).Succeeded, endpoint.DisplayName);
+            var addresses = provider.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>();
+            Assert.IsNotNull(addresses);
+            using var client = new HttpClient { BaseAddress = new Uri(addresses.Addresses.Single()) };
+            using var response = await client.PostAsJsonAsync("/api/Menu/add", new { });
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+            using var removed = await client.PostAsync("/api/User/RefreshToken", null);
+            Assert.AreEqual(HttpStatusCode.NotFound, removed.StatusCode);
+        }
+        finally
+        {
+            await app.StopAsync();
         }
     }
 }
-
-

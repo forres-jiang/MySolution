@@ -8,8 +8,6 @@ public static class ApplicationRegistration
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        services.TryAddSingleton(System.TimeProvider.System);
-        services.AddAuthenticationUseCases();
         services.AddAccessControlUseCases();
         return services;
     }

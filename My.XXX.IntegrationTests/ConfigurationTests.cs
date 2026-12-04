@@ -1,7 +1,6 @@
 using My.XXX.APIs;
 using My.XXX.Infrastructure.Security;
 using My.XXX.Persistence.Mapping;
-using My.XXX.Domain.Authentication.Models;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,23 +16,6 @@ namespace My.XXX.IntegrationTests;
 [TestClass]
 public sealed class ConfigurationTests
 {
-    [TestMethod]
-    public void IdentitySnapshotsRejectInvalidIdentifiersAndRetainLegacyCompatibility()
-    {
-        foreach (var json in new[] { "{}", "{\"UserId\":\" \"}", "{\"Version\":2,\"UserId\":\"alice\"}",
-            JsonSerializer.Serialize(new { UserId = new string('x', UserIdentity.MaxUserIdLength + 1) }) })
-        {
-            Assert.ThrowsExactly<InvalidOperationException>(() => IdentitySnapshot.Read(json));
-        }
-
-        var legacy = IdentitySnapshot.Read("{\"UserId\":\"alice\",\"Roles\":null,\"RoleIds\":null}");
-        Assert.AreEqual("alice", legacy.UserId);
-        Assert.IsNull(legacy.UserName);
-        Assert.IsNull(legacy.Email);
-        var restored = IdentitySnapshot.Read(IdentitySnapshot.Write(legacy));
-        Assert.AreEqual(legacy.UserId, restored.UserId);
-    }
-
     [TestMethod]
     public void EncryptionKeysAreValidatedAndIsolatedPerApplication()
     {
@@ -59,18 +41,16 @@ public sealed class ConfigurationTests
             File.WriteAllText(Path.Combine(root, "appsettings.json"), JsonSerializer.Serialize(new
             {
                 APP_ENCRYPTION_KEY = key,
-                JwtConfig = new { Secret = new string('x', 32), Issuer = "file-issuer", Audience = "test", ExpiryInMinutes = 5, RefreshExpiryInMinutes = 60 },
                 DatabaseProviders = new { Default = "PostgreSQL" },
                 ConnectionStrings = new { Default = AESHelper.Encrypt(connection, key) },
                 DataProtection = new { KeyPath = Path.Combine(root, "keys") }
             }));
-            var args = new[] { "--contentRoot", root, "--environment", "Testing", "--JwtConfig:Issuer", "command-line-issuer" };
+            var args = new[] { "--contentRoot", root, "--environment", "Testing", "--TestSettings:Source", "command-line" };
             string protectedValue;
             await using (var app = Program.CreateApplication(args))
             {
                 var configuration = app.Services.GetRequiredService<IConfiguration>();
-                Assert.AreEqual("command-line-issuer", configuration["JwtConfig:Issuer"]);
-                Assert.AreEqual("test", configuration["JwtConfig:Audience"]);
+                Assert.AreEqual("command-line", configuration["TestSettings:Source"]);
                 Assert.AreEqual(connection, app.Services.GetRequiredService<AesEncryptionKey>()
                     .Decrypt(configuration.GetConnectionString("Default")!));
                 protectedValue = app.Services.GetRequiredService<IDataProtectionProvider>()

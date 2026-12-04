@@ -1,7 +1,5 @@
-using My.XXX.Application.Abstractions.Ports;
 using My.XXX.Application.AccessControl.Ports;
 using My.XXX.Application.Menus;
-using My.XXX.Domain.Authentication.Models;
 using FluentResults;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
@@ -17,7 +15,7 @@ public sealed class ApplicationBoundaryTests
     public async Task InvalidRequestsDoNotOpenTransactions()
     {
         var transaction = new Transaction();
-        var menu = new MenuCommandService(transaction, new CurrentUserStub());
+        var menu = new MenuCommandService(transaction);
         Assert.IsTrue((await menu.Add(null!)).IsFailed);
         Assert.IsTrue((await menu.Update(new() { Id = 1, ClearFields = new() { "Id" } })).IsFailed);
         Assert.IsNull(transaction.Scope);
@@ -27,12 +25,11 @@ public sealed class ApplicationBoundaryTests
     public async Task UseCasesSelectOnlyTheirRequiredWriteCapabilities()
     {
         var transaction = new Transaction();
-        var menu = new MenuCommandService(transaction, new CurrentUserStub());
+        var menu = new MenuCommandService(transaction);
         await menu.Remove(new() { 1 });
         Assert.AreEqual("menus", transaction.Scope);
     }
 
-    private sealed class CurrentUserStub : ICurrentUser { public UserIdentity User { get; } = new() { UserId = "test" }; }
 
     private sealed class Transaction : IMenuTransaction
     {

@@ -16,7 +16,7 @@ public sealed class ApiContractTests
     public void DomainErrorAdapterPreservesHttpStatusAndStableCode()
     {
         foreach (var (kind, status) in new[] { (BusinessErrorKind.Validation, 400), (BusinessErrorKind.NotFound, 404),
-            (BusinessErrorKind.Conflict, 409), (BusinessErrorKind.Unauthorized, 401) })
+            (BusinessErrorKind.Conflict, 409) })
         {
             var result = DomainResult.Fail(new BusinessError("message", "Stable.Code", kind)).ToResult();
             var response = (ObjectResult)result.ToHttpResult("trace").Result!;

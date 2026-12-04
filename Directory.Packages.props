@@ -18,13 +18,11 @@
 		<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
 		<PackageVersion Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.21.0" />
 		<PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
-		<PackageVersion Include="Scrutor" Version="7.0.0" />
 		<PackageVersion Include="Azure.Identity" Version="1.21.0" />
 		<PackageVersion Include="coverlet.collector" Version="10.1.1" />
 		<PackageVersion Include="FluentResults" Version="4.0.0" />
 		<PackageVersion Include="linq2db.Extensions" Version="6.6.0" />
 		<PackageVersion Include="linq2db.SqlServer" Version="6.6.0" />
-		<PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
 		<PackageVersion Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="11.0.0" />
 		<PackageVersion Include="Npgsql" Version="11.0.0" />
 		<PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />

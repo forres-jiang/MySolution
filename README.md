@@ -1,26 +1,24 @@
 # My 后端项目模板
 
 基于 .NET 11 和 ASP.NET Core 的分层后端模板，解决方案为 `MySolution.sln`，项目统一使用 `My.XXX` 命名。
-当前代码围绕菜单和身份会话实现业务功能，并提供数据库迁移、健康检查、可观测性及自动化测试。
+当前代码围绕菜单实现业务功能，并提供数据库迁移、健康检查、可观测性及自动化测试。
 
 ## 已实现功能
 
 - **菜单管理**：新增、修改、删除、分页查询、搜索、菜单树、显示菜单树、排序和层级调整。
-- **身份与会话**：区分访问令牌和刷新令牌；校验数据库会话状态、轮换刷新令牌、撤销会话，并读取当前用户信息。
-- **访问要求**：菜单和当前用户接口要求有效的访问令牌，令牌续期使用刷新令牌。
-- **运行支撑**：统一响应与异常处理、跨域、刷新接口限流、健康检查和遥测。
+- 菜单接口允许匿名读写，审计字段以 `anonymous` 记录操作者。
+- **运行支撑**：统一响应与异常处理、跨域、健康检查和遥测。
 
-当前没有提供登录、注册或完整用户与角色管理接口。初次身份认证、用户和会话初始化需要根据业务补充，不能将此模板直接视为完整账号系统。
 
 ## 项目结构
 
 | 项目或目录 | 职责 |
 | --- | --- |
-| `My.XXX.APIs` | 程序入口、控制器、HTTP 契约、JWT 认证、中间件及依赖装配 |
-| `My.XXX.Application` | 菜单、会话等应用用例，以及存储和外部能力的接口定义 |
+| `My.XXX.APIs` | 程序入口、控制器、HTTP 契约、中间件及依赖装配 |
+| `My.XXX.Application` | 菜单用例，以及存储和外部能力的接口定义 |
 | `My.XXX.Domain` | 菜单层级、排序、删除约束、领域结果；不依赖其他项目 |
 | `My.XXX.Persistence` | 基于 LINQ to DB 的数据库访问、事务、持久化模型、迁移和数据库健康检查 |
-| `My.XXX.Infrastructure` | AES 加密、会话指标等技术实现 |
+| `My.XXX.Infrastructure` | AES 加密等技术实现 |
 | `My.XXX.ServiceDefaults` | 服务发现、HTTP 弹性与通用健康端点，不依赖业务项目 |
 | `My.XXX.AppHost` | 本地资源编排、配置注入与迁移完成后的服务启动 |
 | `My.XXX.UnitTests` | 领域规则、用例校验和架构边界测试 |
@@ -31,9 +29,9 @@
 
 ## 技术栈
 
-- .NET 11、ASP.NET Core、JWT Bearer、Swagger / OpenAPI。
+- .NET 11、ASP.NET Core、Swagger / OpenAPI。
 - LINQ to DB，支持 SQL Server 和 PostgreSQL，默认选择 PostgreSQL。
-- FluentResults、Mapperly、Scrutor。
+- FluentResults、Mapperly。
 - Serilog、OpenTelemetry，支持日志、链路追踪、指标和可选 OTLP 导出。
 - MSTest、Coverlet，以及基于 .NET 11 Alpine 镜像的多阶段 Docker 构建。
 
@@ -43,10 +41,9 @@
 
 ### 方式 A（推荐）：Aspire AppHost 一键启动
 
-需要本机已安装并启动 Docker Desktop、Rancher Desktop 或兼容的容器引擎。首次运行前，在AppHost的用户机密中保存稳定密钥（JWT 密钥至少 32 个 UTF-8 字节；加密密钥为 32 字节的 Base64 编码）：
+需要本机已安装并启动 Docker Desktop、Rancher Desktop 或兼容的容器引擎。首次运行前，在AppHost的用户机密中保存稳定密钥（加密密钥为 32 字节的 Base64 编码）：
 
 ```powershell
-dotnet user-secrets set 'Parameters:jwt-secret' '<JWT签名密钥>' --project My.XXX.AppHost
 dotnet user-secrets set 'Parameters:encryption-key' '<32字节密钥的Base64编码>' --project My.XXX.AppHost
 ```
 
@@ -80,13 +77,12 @@ dotnet build MySolution.sln
 
 *推荐使用secrets.json 项目文件->管理用户机密*
 
-仓库中的开发配置没有填写数据库连接和 JWT 密钥，需要通过环境变量或其他配置提供程序注入。以下是 PowerShell 示例，请替换数据库连接中的占位值：
+仓库中的开发配置没有填写数据库连接，需要通过环境变量或其他配置提供程序注入。以下是 PowerShell 示例，请替换数据库连接中的占位值：
 
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:DatabaseProviders__Default = 'PostgreSQL'
 $env:ConnectionStrings__Default = 'Host=localhost;Port=5432;Database=mydb;Username=postgres;Password=<数据库密码>'
-$env:JwtConfig__Secret = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 $env:APP_ENCRYPTION_KEY = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 ```
 
@@ -96,10 +92,6 @@ $env:APP_ENCRYPTION_KEY = [Convert]::ToBase64String([System.Security.Cryptograph
 | --- | --- |
 | `DatabaseProviders:Default` | `SqlServer` 或 `PostgreSQL`，默认 `PostgreSQL` |
 | `ConnectionStrings:Default` | 必填业务数据库连接字符串；支持明文或 `enc:v1:` 加密格式 |
-| `JwtConfig:Secret` | JWT 签名密钥，至少 32 个 UTF-8 字节 |
-| `JwtConfig:Issuer` / `Audience` | 必填签发者与受众；开发配置已提供示例值 |
-| `JwtConfig:ExpiryInMinutes` | 访问令牌有效期，开发配置为 20 分钟 |
-| `JwtConfig:RefreshExpiryInMinutes` | 刷新有效期，开发配置为 43200 分钟，必须大于访问有效期 |
 | `APP_ENCRYPTION_KEY` | 必填，32 字节密钥的 Base64 编码；用于 AES-GCM 和数据保护密钥加密 |
 | `AllowedHostArray` | 跨域允许的来源列表 |
 | `DataProtection:KeyPath` | 数据保护密钥目录，默认位于应用目录的 `keys` 下 |
@@ -129,18 +121,14 @@ dotnet run --project My.XXX.APIs/01My.XXX.APIs.csproj --no-launch-profile -- --u
 | 路径 | 功能 |
 | --- | --- |
 | `/api/Menu/*` | 菜单增删改查、分页与搜索、菜单树、排序 |
-| `POST /api/User/RefreshToken` | 使用刷新令牌续期并轮换令牌 |
-| `DELETE /api/User/Session` | 撤销当前会话 |
-| `GET /api/User/Me` | 返回当前用户信息 |
 | `GET /healthy` | 部署存活探针，不检查外部依赖 |
 | `GET /ready` | 部署就绪探针，检查数据库、所需迁移与表结构 |
 | `GET /health` | 匿名完整诊断 |
 | `GET /alive` | 匿名存活检查，与 `/healthy` 同样不依赖外部服务 |
 
-业务接口要求有效的访问令牌和会话。刷新接口使用独立的 `Refresh` 认证方案。
-令牌验证同时检查数据库中的会话和当前用户状态。
+菜单接口可直接调用。
 
-通用响应采用 `APIResponse<T>`，包含 `StatusCode`、`Message`、`Data`、`Code` 和 `TraceId`；分页数据使用 `PagedResponse<T>`。响应体中的业务状态码与 HTTP 状态码需要分别理解。撤销会话成功返回 HTTP 204。
+通用响应采用 `APIResponse<T>`，包含 `StatusCode`、`Message`、`Data`、`Code` 和 `TraceId`；分页数据使用 `PagedResponse<T>`。响应体中的业务状态码与 HTTP 状态码需要分别理解。
 
 ## 测试
 
@@ -172,7 +160,7 @@ Dockerfile 使用多阶段构建，运行镜像为 .NET 11 Alpine，安装 ICU �
 
 生产模式按 TLS 在入口代理终止的方式设计，应用启用转发头和 HSTS。Swagger 只在开发环境开启。
 
-`OpenTelemetry:Enabled` 默认开启，`OpenTelemetry:OtlpEnabled` 默认关闭；启用导出后可使用标准 `OTEL_*` 环境变量配置收集端。`TraceSampleRatio` 控制追踪采样比例，范围为 0 到 1。采集涵盖 HTTP、数据库、运行时及会话指标；健康检查路径不纳入 HTTP 追踪。收集器配置示例见 `observability/otel-collector.yaml`。
+`OpenTelemetry:Enabled` 默认开启，`OpenTelemetry:OtlpEnabled` 默认关闭；启用导出后可使用标准 `OTEL_*` 环境变量配置收集端。`TraceSampleRatio` 控制追踪采样比例，范围为 0 到 1。采集涵盖 HTTP、数据库、运行时指标；健康检查路径不纳入 HTTP 追踪。收集器配置示例见 `observability/otel-collector.yaml`。
 
 开发环境默认将追踪通过 OTLP/HTTP 发送到本机 Jaeger 的 `http://127.0.0.1:4318/v1/traces`。启动 API 后访问一次 `/swagger/v1/swagger.json`，然后在 [Jaeger 界面](http://localhost:16686) 查询服务 `My.XXX.APIs`。如需修改接收地址，可设置 `OpenTelemetry__JaegerTraceEndpoint`。启用 `OpenTelemetry:OtlpEnabled` 时，日志、指标和追踪统一发送到配置的 OTLP 收集器。
 

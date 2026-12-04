@@ -1,6 +1,3 @@
-using My.XXX.Application.Abstractions.Ports;
-using My.XXX.Application.Abstractions.Results;
-using My.XXX.Application.Authentication;
 using My.XXX.Application.AccessControl.Ports;
 using My.XXX.Application.Menus.Models;
 using My.XXX.Domain.Menus.Models;
@@ -13,7 +10,7 @@ using System.Threading.Tasks;
 namespace My.XXX.Application.Menus;
 
 /// <summary>校验菜单命令并执行写入。</summary>
-public sealed class MenuCommandService(IMenuTransaction transaction, ICurrentUser currentUser)
+public sealed class MenuCommandService(IMenuTransaction transaction)
 {
     private readonly MenuMutations mutations = new();
 
@@ -68,12 +65,7 @@ public sealed class MenuCommandService(IMenuTransaction transaction, ICurrentUse
             return validation;
         }
 
-        var user = currentUser.User;
-        if (user == null)
-        {
-            return Result.Fail(AuthenticationErrors.UserUnavailable().ToError());
-        }
-
-        return await transaction.ExecuteMenus(session => operation(session, user.UserId), cancellationToken);
+        // 菜单审计字段为必填，匿名请求使用统一的操作人标识。
+        return await transaction.ExecuteMenus(session => operation(session, "anonymous"), cancellationToken);
     }
 }

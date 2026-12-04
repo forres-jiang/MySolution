@@ -1,12 +1,10 @@
 using My.XXX.Application.Abstractions;
-using My.XXX.Application.Abstractions.Ports;
 using My.XXX.Application.Abstractions.Results;
 using My.XXX.Application.AccessControl.Ports;
 using My.XXX.Application.Menus;
 using My.XXX.Application.Menus.Mapping;
 using My.XXX.Application.Menus.Models;
 using My.XXX.Application.Menus.Ports;
-using My.XXX.Domain.Authentication.Models;
 using My.XXX.Domain.Menus.Models;
 using FluentResults;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -25,7 +23,7 @@ public sealed class MenuUseCaseTests
     public async Task PublicCommandEntryRejectsInvalidHierarchyInsideTransaction()
     {
         var storage = new Menus();
-        var service = new MenuCommandService(storage, new CurrentUser());
+        var service = new MenuCommandService(storage);
         var result = await service.Update(new MenuModification { Id = 1, ParentId = 2 });
         Assert.IsTrue(storage.Entered);
         Assert.AreEqual("Menu.InvalidParent", ((BusinessFailure)result.Errors.Single()).Code);
@@ -40,13 +38,13 @@ public sealed class MenuUseCaseTests
     public async Task PublicCommandEntryValidatesAndStampsAllowedChanges()
     {
         var storage = new Menus();
-        var service = new MenuCommandService(storage, new CurrentUser());
+        var service = new MenuCommandService(storage);
         var result = await service.Update(new MenuModification { Id = 2, DisplayName = " updated " });
         Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual(1, storage.Writes);
         Assert.IsNotNull(storage.Written);
         Assert.AreEqual("updated", storage.Written.DisplayName);
-        Assert.AreEqual("alice", storage.Written.UpdatedBy);
+        Assert.AreEqual("anonymous", storage.Written.UpdatedBy);
         Assert.AreEqual(DateTimeKind.Utc, storage.Written.UpdatedAt?.Kind);
         Assert.AreEqual(0, storage.FullReads);
     }
@@ -70,7 +68,7 @@ public sealed class MenuUseCaseTests
     {
         var storage = new Menus();
         storage.Rows[1] = storage.Rows[1] with { Destination = new MenuDestination("/old", "old-view", "old-resource", "old-operation", "_blank") };
-        var service = new MenuCommandService(storage, new CurrentUser());
+        var service = new MenuCommandService(storage);
         var result = await service.Update(new MenuModification { Id = 2, ControllerName = " new-resource ", ClearFields = new() { "url", "Component" } });
         Assert.IsTrue(result.IsSuccess);
         Assert.IsNotNull(storage.Written);
@@ -93,7 +91,7 @@ public sealed class MenuUseCaseTests
         storage.Rows[1] = original;
         storage.Rows.Add(original with { Id = 3, Number = 1 });
         storage.Rows.Add(original with { Id = 4, Number = 2 });
-        var service = new MenuCommandService(storage, new CurrentUser());
+        var service = new MenuCommandService(storage);
 
         Assert.IsTrue((await service.UpdateSort(new MenuReorderCommand(2, 0, 3))).IsSuccess);
         Assert.AreEqual(0, storage.Writes);
@@ -104,10 +102,6 @@ public sealed class MenuUseCaseTests
         Assert.IsNull(storage.Rows.Single(menu => menu.Id == 4).UpdatedAt);
     }
 
-    private sealed class CurrentUser : ICurrentUser
-    {
-        public UserIdentity User { get; } = new() { UserId = "alice" };
-    }
     private sealed class Menus : IMenuTransaction, IMenuWriteSession, IMenuReadRepository
     {
         public List<MenuState> Rows = new() { new() { Id = 1, CreatedBy = "test", DisplayName = "root" }, new() { Id = 2, ParentId = 1, DisplayName = "child", CreatedBy = "test" } };

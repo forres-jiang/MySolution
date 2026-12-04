@@ -4,7 +4,6 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
 // 密钥由 AppHost 的用户机密或 Parameters 配置提供，持续运行时必须保持稳定。
-var jwtSecret = builder.AddParameter("jwt-secret", secret: true);
 var encryptionKey = builder.AddParameter("encryption-key", secret: true);
 
 var postgres = builder.AddPostgres("postgres");
@@ -21,7 +20,6 @@ var migrations = builder.AddDotnetProject("migrations", apiProjectPath, options 
 builder.AddDotnetProject("api", apiProjectPath)
     .WithEnvironment("DatabaseProviders__Default", "PostgreSQL")
     .WithEnvironment("ConnectionStrings__Default", pgDb.Resource.ConnectionStringExpression)
-    .WithEnvironment("JwtConfig__Secret", jwtSecret)
     .WithEnvironment("APP_ENCRYPTION_KEY", encryptionKey)
     .WaitForCompletion(migrations)
     .WithHttpHealthCheck("/ready");

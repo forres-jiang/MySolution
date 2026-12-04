@@ -1,8 +1,4 @@
 using My.XXX.APIs.DependencyInjection;
-using My.XXX.Application.Authentication.Models;
-using My.XXX.Application.Authentication.Ports;
-using My.XXX.Domain.Authentication.Models;
-using My.XXX.Infrastructure.Authentication;
 using FluentResults;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -72,15 +68,14 @@ public sealed class TelemetryTests
             ["OpenTelemetry:TraceSampleRatio"] = "1"
         });
         Assert.IsTrue(builder.AddProjectTelemetry());
-        builder.Services.AddOpenTelemetry()
+        builder.Services.AddOpenTelemetry().WithMetrics(p => p.AddMeter("My.XXX.TelemetryTests"))
             .WithTracing(tracing => tracing.AddProcessor(new SimpleActivityExportProcessor(spans)))
             .WithMetrics(pipeline => pipeline.AddReader(reader));
         builder.Logging.AddOpenTelemetry(logging => logging.AddProcessor(new SimpleLogRecordExportProcessor(logs)));
         builder.Host.UseSerilog((context, logger) => logger.MinimumLevel.Information(), writeToProviders: true);
         await using var app = builder.Build();
-        using var meter = new Meter("My.XXX.Authentication");
-        var hits = meter.CreateCounter<long>("authentication.test.requests");
-        var sessions = new MeasuredSessionService(new Sessions());
+        using var meter = new Meter("My.XXX.TelemetryTests");
+        var hits = meter.CreateCounter<long>("telemetry.test.requests");
         string address = "";
         app.MapGet("/target", () => "ok");
         app.MapGet("/healthy", () => "ok");
@@ -89,7 +84,6 @@ public sealed class TelemetryTests
         {
             logger.LogInformation("Telemetry correlation probe");
             hits.Add(1);
-            await sessions.ValidateAsync("session", "user");
             using var downstream = new HttpClient();
             return await downstream.GetStringAsync(address + "/target");
         });
@@ -109,15 +103,13 @@ public sealed class TelemetryTests
             await client.GetStringAsync(address + "/ready");
             Assert.IsTrue(app.Services.GetRequiredService<TracerProvider>().ForceFlush());
             Assert.IsTrue(reader.Collect());
-            var auth = spans.Items.Single(span => span.Name == "authentication.validate");
-            var server = spans.Items.Single(span => span.Kind == ActivityKind.Server && span.TraceId == auth.TraceId && span.SpanId == auth.ParentSpanId);
+            var server = spans.Items.Single(span => span.Kind == ActivityKind.Server && span.Path == "/probe");
             Assert.AreEqual(upstreamTrace, server.TraceId.ToString());
-            Assert.IsTrue(spans.Items.Any(span => span.Kind == ActivityKind.Client && span.TraceId == auth.TraceId));
+            Assert.IsTrue(spans.Items.Any(span => span.Kind == ActivityKind.Client && span.TraceId == server.TraceId));
             Assert.IsFalse(spans.Items.Any(span => span.Kind == ActivityKind.Server && (span.Path == "/healthy" || span.Path == "/ready")));
             Assert.IsTrue(logs.Items.Any(log => log.Message == "Telemetry correlation probe" && log.TraceId == server.TraceId));
             Assert.IsTrue(metrics.Items.Contains("http.server.request.duration"));
-            Assert.IsTrue(metrics.Items.Contains("authentication.validation.duration"));
-            Assert.IsTrue(metrics.Items.Contains("authentication.test.requests"));
+            Assert.IsTrue(metrics.Items.Contains("telemetry.test.requests"));
             var resource = app.Services.GetRequiredService<TracerProvider>().GetResource().Attributes.ToDictionary(pair => pair.Key, pair => pair.Value);
             Assert.AreEqual("telemetry-test", resource["service.name"]);
             Assert.AreEqual("TelemetryTest", resource["deployment.environment.name"]);
@@ -161,14 +153,15 @@ public sealed class TelemetryTests
                 ["OTEL_EXPORTER_OTLP_PROTOCOL"] = "http/protobuf"
             });
             builder.AddProjectTelemetry();
+            builder.Services.AddOpenTelemetry().WithMetrics(p => p.AddMeter("My.XXX.TelemetryTests"));
             builder.Host.UseSerilog((context, logger) => logger.MinimumLevel.Information(), writeToProviders: true);
             await using var app = builder.Build();
             await app.StartAsync();
             var traces = app.Services.GetRequiredService<TracerProvider>();
             var metrics = app.Services.GetRequiredService<MeterProvider>();
             using var source = new ActivitySource("My.XXX.OTLPTest");
-            using var meter = new Meter("My.XXX.Authentication");
-            var counter = meter.CreateCounter<long>("authentication.otlp.probe");
+            using var meter = new Meter("My.XXX.TelemetryTests");
+            var counter = meter.CreateCounter<long>("telemetry.otlp.probe");
             using (source.StartActivity("otlp-test-span"))
             {
                 counter.Add(1);
@@ -179,7 +172,7 @@ public sealed class TelemetryTests
             await app.StopAsync();
             await app.DisposeAsync();
             Assert.IsTrue(received.Any(item => item.Path.EndsWith("/traces") && item.Body.Contains("otlp-test-span")));
-            Assert.IsTrue(received.Any(item => item.Path.EndsWith("/metrics") && item.Body.Contains("authentication.otlp.probe")));
+            Assert.IsTrue(received.Any(item => item.Path.EndsWith("/metrics") && item.Body.Contains("telemetry.otlp.probe")));
             Assert.IsTrue(received.Any(item => item.Path.EndsWith("/logs") && item.Body.Contains("OTLP log probe")), string.Join(", ", received.Select(item => item.Path)));
         }
         finally { await receiver.StopAsync(); }
@@ -196,12 +189,5 @@ public sealed class TelemetryTests
             foreach (var item in batch) Items.Enqueue(snapshot(item));
             return ExportResult.Success;
         }
-    }
-    private sealed class Sessions : ISessionService
-    {
-        public Task<Result<ActiveSession>> ValidateAsync(string sessionId, string? userId, string? refreshTokenId = null, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Result.Fail<ActiveSession>("invalid"));
-        public Task<Result<SessionTokens>> IssueAsync(string userId, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Result.Ok(new SessionTokens("access", "refresh", 5)));
     }
 }

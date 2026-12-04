@@ -1,5 +1,4 @@
 using My.XXX.Application.AccessControl.Ports;
-using My.XXX.Domain.Authentication.Models;
 using My.XXX.Domain.Menus.Models;
 using My.XXX.Persistence;
 using My.XXX.Persistence.Migrations;
@@ -55,40 +54,6 @@ public sealed class TransactionTests
         using var db = Database.Open();
         var tableExists = await db.ExecuteAsync<bool>("SELECT to_regclass('public.\"MenuWriteLock\"') IS NOT NULL");
         Assert.IsFalse(tableExists);
-    }
-
-    [TestMethod]
-    public async Task AuthenticationSupportsUtcRotationAndRevocation()
-    {
-        using var db = Database.Open();
-        var store = new AuthenticationStore(db);
-        var userId = Guid.NewGuid().ToString("N");
-        var now = DateTime.UtcNow;
-        var sessionId = Guid.NewGuid().ToString("N");
-        var tokenId = Guid.NewGuid().ToString("N");
-        var nextTokenId = Guid.NewGuid().ToString("N");
-        await store.SetUserAsync(new UserIdentity
-        {
-            UserId = userId,
-            UserName = "测试用户",
-            Email = "test@example.com",
-        }, true);
-        await store.CreateSessionAsync(new SessionState
-        {
-            SessionId = sessionId,
-            UserId = userId,
-            RefreshTokenId = tokenId,
-            ExpiresUtc = now.AddHours(1)
-        });
-        var active = await store.GetActiveSessionAsync(sessionId, now);
-        Assert.IsNotNull(active);
-        Assert.AreEqual("测试用户", active.User.UserName);
-        Assert.AreEqual(DateTimeKind.Utc, active.Session.ExpiresUtc.Kind);
-        Assert.IsTrue(await store.RotateAsync(sessionId, tokenId, nextTokenId, now));
-        Assert.IsFalse(await store.RotateAsync(sessionId, tokenId, Guid.NewGuid().ToString("N"), now));
-        Assert.IsNull(await store.GetActiveSessionAsync(sessionId, now.AddHours(2)));
-        await store.RevokeAsync(sessionId);
-        Assert.IsNull(await store.GetActiveSessionAsync(sessionId, now));
     }
 
     private static MenuState Menu(string name) => new()

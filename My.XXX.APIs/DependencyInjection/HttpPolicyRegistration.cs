@@ -5,7 +5,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Net;
-using System.Threading.RateLimiting;
 
 namespace My.XXX.APIs.DependencyInjection;
 
@@ -41,22 +40,6 @@ public static class HttpPolicyRegistration
             options.ForwardedHeaders = options.KnownProxies.Count > 0 || options.KnownIPNetworks.Count > 0
                 ? ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
                 : ForwardedHeaders.None;
-        });
-
-        // 令牌刷新限流：按客户端 IP 固定窗口，缓解刷新令牌暴力/重放。
-        var refreshPermitLimit = configuration.GetValue("RateLimit:Refresh:PermitLimit", 10);
-        var refreshWindowSeconds = configuration.GetValue("RateLimit:Refresh:WindowSeconds", 60);
-        services.AddRateLimiter(options =>
-        {
-            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddPolicy("refresh", httpContext => RateLimitPartition.GetFixedWindowLimiter(
-                partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                factory: _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = refreshPermitLimit,
-                    Window = TimeSpan.FromSeconds(refreshWindowSeconds),
-                    QueueLimit = 0
-                }));
         });
 
     }

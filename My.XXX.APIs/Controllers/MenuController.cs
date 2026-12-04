@@ -3,7 +3,6 @@ using My.XXX.APIs.Common.Responses;
 using My.XXX.APIs.Contracts.Menus;
 using My.XXX.APIs.Contracts.Shared;
 using My.XXX.Application.Menus;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +10,6 @@ using System.Threading.Tasks;
 
 namespace My.XXX.APIs.Controllers;
 
-[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public sealed class MenuController(MenuCommandService commands, MenuQueryService queries) : ControllerBase

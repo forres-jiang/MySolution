@@ -6,7 +6,6 @@ public enum BusinessErrorKind
     Validation,
     NotFound,
     Conflict,
-    Unauthorized,
 }
 
 /// <summary>业务失败类型与稳定错误码；公开响应格式由适配器决定。</summary>

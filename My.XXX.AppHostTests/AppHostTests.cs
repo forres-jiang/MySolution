@@ -22,7 +22,6 @@ public class AppHostTests(TestContext testContext)
         var token = timeout.Token;
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects._07My_XXX_AppHost>(
             cancellationToken: token);
-        builder.Configuration["Parameters:jwt-secret"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
         builder.Configuration["Parameters:encryption-key"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 
         // 测试密钥每次生成，密钥环必须与开发环境隔离。
@@ -42,6 +41,8 @@ public class AppHostTests(TestContext testContext)
         using var client = app.CreateHttpClient("api", "http");
         using var response = await client.GetAsync("/ready", token);
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        using var menus = await client.PostAsync("/api/Menu/Tree", null, token);
+        Assert.AreEqual(HttpStatusCode.OK, menus.StatusCode);
         Assert.IsTrue(Directory.Exists(keyPath) && Directory.EnumerateFiles(keyPath, "key-*.xml").Any(),
             "API 应将测试生成的数据保护密钥写入独立目录。");
     }

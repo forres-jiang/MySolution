@@ -50,7 +50,7 @@ public class MenuResponse
 }
 
 /// <summary>
-/// 用于前台菜单和用户登录成功
+/// 前台菜单树节点，包含子菜单和操作项。
 /// </summary>
 public class MenuTreeResponse : MenuResponse
 {

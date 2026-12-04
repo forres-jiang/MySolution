@@ -17,23 +17,6 @@ public static class OpenApiRegistration
             var doc = new OpenApiInfo { Title = "My XXX API", Version = "v1" };
             c.SwaggerDoc("v1", doc);
 
-            c.AddSecurityDefinition("bearerAuth", new OpenApiSecurityScheme
-            {
-                Type = SecuritySchemeType.Http,
-                Scheme = "bearer",
-                BearerFormat = "JWT",
-                In = ParameterLocation.Header,
-                Description = "JWT Authorization header using the Bearer scheme."
-            });
-
-            c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
-            {
-                {
-                    new OpenApiSecuritySchemeReference("bearerAuth", document),
-                    new List<string>()
-                }
-            });
-
             // 反射获取xml注释文件
             var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
             var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);

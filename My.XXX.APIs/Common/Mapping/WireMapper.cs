@@ -1,6 +1,4 @@
-using My.XXX.APIs.Contracts.Authentication;
 using My.XXX.APIs.Contracts.Menus;
-using My.XXX.Application.Authentication.Models;
 using My.XXX.Application.Menus.Models;
 using My.XXX.Domain.Menus.Models;
 using Riok.Mapperly.Abstractions;
@@ -13,13 +11,6 @@ namespace My.XXX.APIs.Common.Mapping;
 public sealed partial class WireMapper
 {
     public static readonly WireMapper Instance = new();
-
-    public UserInfoResponse? ToUserInfoResponse(CurrentUserView? view) => view == null ? null : new UserInfoResponse
-    {
-        UserId = view.UserId,
-        UserName = view.UserName ?? string.Empty,
-        Email = view.Email ?? string.Empty,
-    };
 
     public partial MenuCreation? ToMenuCreation(CreateMenuRequest? model);
 

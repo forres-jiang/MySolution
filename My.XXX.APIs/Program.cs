@@ -6,7 +6,6 @@ using My.XXX.ServiceDefaults;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using System;
@@ -34,7 +33,10 @@ public class Program
             Log.Fatal(ex, "The Application failed to start.");
             throw;
         }
-        finally { Log.CloseAndFlush(); }
+        finally
+        {
+            Log.CloseAndFlush();
+        }
     }
 
     private static async System.Threading.Tasks.Task RunMigrations(string[] args)
@@ -53,6 +55,7 @@ public class Program
             Args = args,
             ApplicationName = typeof(Program).Assembly.FullName
         });
+
         configure?.Invoke(builder);
 
         var telemetryEnabled = builder.AddProjectTelemetry();
@@ -73,8 +76,6 @@ public class Program
         builder.Services.AddDBs(builder.Configuration);
         builder.Services.AddApplicationServices();
         builder.Services.AddRepositories();
-        builder.Services.AddWebAdapters();
-        builder.Services.Decorate<Application.Authentication.Ports.ISessionService, Infrastructure.Authentication.MeasuredSessionService>();
 
         var app = builder.Build();
         app.UseForwardedHeaders();
@@ -97,15 +98,11 @@ public class Program
         app.UseMiddleware<ExceptionHandlingMiddleware>();
         app.UseStaticFiles();
         app.UseRouting();
-        app.UseRateLimiter();
 
         //跨域
         app.UseCors("AppPolicy");
-        app.UseAuthentication();
-        app.UseAuthorization();
         app.MapControllers();
         app.MapDefaultEndpoints();
         return app;
     }
-
 }

@@ -1,10 +1,6 @@
 using My.XXX.Application;
 using My.XXX.Application.Abstractions.Results;
-using My.XXX.Application.Authentication;
-using My.XXX.Application.Authentication.Models;
-using My.XXX.Application.Authentication.Ports;
 using My.XXX.Application.Menus;
-using My.XXX.Domain.Authentication.Models;
 using My.XXX.Domain.Menus.Models;
 using My.XXX.Domain.Menus.Policies;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,43 +35,4 @@ public sealed class CleanArchitectureTests
         Assert.AreEqual(0, rows[0].ParentId);
     }
 
-    [TestMethod]
-    public async Task SessionIssuanceReturnsBusinessFailureAndPersistsSuccessfulSession()
-    {
-        var store = new IdentityStore();
-        var service = new SessionService(store, new Tokens(), TimeProvider.System, new SessionLifetime(60));
-        var missing = await service.IssueAsync("missing");
-        Assert.AreEqual("Authentication.UserUnavailable", ((BusinessFailure)missing.Errors.Single()).Code);
-        Assert.IsNull(store.Saved);
-        store.User = new UserIdentity { UserId = "alice" };
-        var issued = await service.IssueAsync("alice");
-        Assert.IsTrue(issued.IsSuccess);
-        Assert.AreEqual("access", issued.Value.AccessToken);
-        Assert.AreEqual("alice", store.Saved!.UserId);
-    }
-
-    [TestMethod]
-    public void SessionLifetimeIsValidatedThroughRegisteredOptions()
-    {
-        var services = new ServiceCollection();
-        services.AddApplicationServices();
-        using var provider = services.BuildServiceProvider();
-        Assert.ThrowsExactly<OptionsValidationException>(() => { _ = provider.GetRequiredService<IOptions<SessionOptions>>().Value; });
-    }
-
-    private sealed class Tokens : ITokenIssuer
-    {
-        public SessionTokens Create(UserIdentity user, string sessionId, string tokenId, DateTime expiry) => new("access", "refresh", 5);
-    }
-    private sealed class IdentityStore : IAuthenticationStore
-    {
-        public UserIdentity? User;
-        public SessionState? Saved;
-        public Task<UserIdentity?> GetUserAsync(string userId, CancellationToken cancellationToken = default) => Task.FromResult(User);
-        public Task CreateSessionAsync(SessionState session, CancellationToken cancellationToken = default) { Saved = session; return Task.CompletedTask; }
-        public Task SetUserAsync(UserIdentity user, bool enabled, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<ActiveSession?> GetActiveSessionAsync(string id, DateTime now, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<bool> RotateAsync(string id, string expected, string next, DateTime now, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task RevokeAsync(string id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-    }
 }

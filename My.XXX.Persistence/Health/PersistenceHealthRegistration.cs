@@ -14,8 +14,6 @@ public static class PersistenceHealthRegistration
             .AddCheck("schema-version", new Health.MigrationSchemaHealthCheck(connectionString, provider),
                 tags: new[] { "ready" }, timeout: TimeSpan.FromSeconds(5))
             .AddCheck<Health.MenuSchemaHealthCheck>("menu-schema",
-                tags: new[] { "ready" }, timeout: TimeSpan.FromSeconds(5))
-            .AddCheck<Health.AuthenticationSchemaHealthCheck>("authentication-schema",
                 tags: new[] { "ready" }, timeout: TimeSpan.FromSeconds(5));
         return services;
     }
