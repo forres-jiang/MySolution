@@ -1,4 +1,3 @@
-
 namespace My.XXX.Domain.Abstractions;
 
 public enum BusinessErrorKind
@@ -15,8 +14,7 @@ public sealed record BusinessError
     public string? Code { get; }
     public BusinessErrorKind Kind { get; }
 
-    public BusinessError(string message, string? code = null,
-        BusinessErrorKind kind = BusinessErrorKind.Validation)
+    public BusinessError(string message, string? code = null, BusinessErrorKind kind = BusinessErrorKind.Validation)
     {
         Message = message;
         Code = code;

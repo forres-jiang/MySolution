@@ -24,6 +24,7 @@ public sealed class ConfigurationTests
         var first = new AesEncryptionKey(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
         var second = new AesEncryptionKey(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
         var ciphertext = first.Encrypt("connection");
+        Assert.IsTrue(Convert.FromBase64String(ciphertext).Length > 28);
         Assert.AreEqual("connection", first.Decrypt(ciphertext));
         Assert.ThrowsExactly<AuthenticationTagMismatchException>(() => second.Decrypt(ciphertext));
     }
@@ -41,6 +42,7 @@ public sealed class ConfigurationTests
             {
                 APP_ENCRYPTION_KEY = key,
                 DatabaseProviders = new { Default = "PostgreSQL" },
+                DatabaseEncryption = new { Default = true },
                 ConnectionStrings = new { Default = AESHelper.Encrypt(connection, key) },
                 DataProtection = new { KeyPath = Path.Combine(root, "keys") }
             }));

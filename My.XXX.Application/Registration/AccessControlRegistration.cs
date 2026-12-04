@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
-using My.XXX.Application.Menus;
 using My.XXX.Application.Menus.Mapping;
+using My.XXX.Application.Menus;
 
 namespace My.XXX.Application.Registration;
 

@@ -43,7 +43,8 @@ public class Program
     {
         var migrationArgs = args.Where(a => a != "--migrate").ToArray();
         var builder = WebApplication.CreateBuilder(migrationArgs);
-        var connection = StorageRegistration.ResolveConnectionString(builder.Configuration.GetConnectionString("Default"), "Default", builder.Configuration["APP_ENCRYPTION_KEY"]);
+        var connection = StorageRegistration.ResolveConnectionString(builder.Configuration.GetConnectionString("Default"), "Default", builder.Configuration["APP_ENCRYPTION_KEY"],
+            builder.Configuration.GetValue<bool>("DatabaseEncryption:Default"));
         await Persistence.Migrations.MigrationRunner.ApplyAsync(connection, DatabaseConfiguration.ParseProvider(builder.Configuration["DatabaseProviders:Default"]));
         Console.WriteLine("Database migrations completed.");
     }

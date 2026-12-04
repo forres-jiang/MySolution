@@ -31,7 +31,8 @@ public class DomainResult
     {
         ArgumentNullException.ThrowIfNull(errors);
         var snapshot = errors.ToArray();
-        if (snapshot.Length == 0) throw new ArgumentException("A failure requires at least one error.", nameof(errors));
+        if (snapshot.Length == 0)
+            throw new ArgumentException("A failure requires at least one error.", nameof(errors));
         return snapshot;
     }
 }

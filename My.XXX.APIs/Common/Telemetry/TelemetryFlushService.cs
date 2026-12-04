@@ -19,6 +19,7 @@ internal sealed class TelemetryFlushService(IServiceProvider services) : IHosted
         services.GetService<TracerProvider>()?.ForceFlush(3000);
         services.GetService<MeterProvider>()?.ForceFlush(3000);
         services.GetService<LoggerProvider>()?.ForceFlush(3000);
+
         return Task.CompletedTask;
     }
 }

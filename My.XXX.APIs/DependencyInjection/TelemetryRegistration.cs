@@ -24,10 +24,12 @@ public static class TelemetryRegistration
         {
             return false;
         }
+
         if (!double.IsFinite(settings.TraceSampleRatio) || settings.TraceSampleRatio < 0 || settings.TraceSampleRatio > 1)
         {
             throw new InvalidOperationException("OpenTelemetry:TraceSampleRatio must be between 0 and 1.");
         }
+
         var serviceName = settings.ServiceName ?? builder.Configuration["OTEL_SERVICE_NAME"] ?? builder.Environment.ApplicationName;
         if (string.IsNullOrWhiteSpace(serviceName))
         {
@@ -72,6 +74,7 @@ public static class TelemetryRegistration
             logging.IncludeFormattedMessage = true;
             logging.IncludeScopes = true;
         });
+
         if (settings.OtlpEnabled)
         {
             telemetry.UseOtlpExporter();
@@ -85,8 +88,8 @@ public static class TelemetryRegistration
                 options.Protocol = OtlpExportProtocol.HttpProtobuf;
             }));
         }
+
         builder.Services.AddHostedService<TelemetryFlushService>();
         return true;
     }
 }
-

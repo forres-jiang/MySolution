@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+
 namespace My.XXX.Domain.Menus.Models;
 
 public sealed class MenuUpdate
@@ -18,4 +19,3 @@ public sealed class MenuUpdate
     public bool? IsDisplay { get; set; }
     public bool? IsAction { get; set; }
 }
-

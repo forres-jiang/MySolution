@@ -91,7 +91,8 @@ $env:APP_ENCRYPTION_KEY = [Convert]::ToBase64String([System.Security.Cryptograph
 | 配置项 | 含义与约束 |
 | --- | --- |
 | `DatabaseProviders:Default` | `SqlServer` 或 `PostgreSQL`，默认 `PostgreSQL` |
-| `ConnectionStrings:Default` | 必填业务数据库连接字符串；支持明文或 `enc:v1:` 加密格式 |
+| `ConnectionStrings:Default` | 业务数据库连接字符串，默认使用明文 |
+| `DatabaseEncryption:Default` | 使用无前缀的 Base64 密文时设为 `true` |
 | `APP_ENCRYPTION_KEY` | 必填，32 字节密钥的 Base64 编码；用于 AES-GCM 和数据保护密钥加密 |
 | `AllowedHostArray` | 跨域允许的来源列表 |
 | `DataProtection:KeyPath` | 数据保护密钥目录，默认位于应用目录的 `keys` 下 |
