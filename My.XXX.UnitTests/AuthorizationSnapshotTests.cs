@@ -82,7 +82,7 @@ public sealed class AuthorizationSnapshotTests
             Assert.IsTrue((await authorization.RequireAnyAsync(default, PermissionCodes.MenuGet)).IsSuccess);
 
             var result = combined
-                ? await new RoleAccessAdministration(transaction, authorization, TimeProvider.System).ReplaceAsync(roleId, new(), new())
+                ? await new RoleAccessAdministration(transaction, transaction, authorization, TimeProvider.System).ReplaceAsync(roleId, new(), new())
                 : await new PermissionAdministration(new RolePermissions(), transaction, authorization).ReplaceAsync(roleId, new());
 
             Assert.IsTrue(result.IsSuccess);
@@ -121,9 +121,8 @@ public sealed class AuthorizationSnapshotTests
         public Task<List<string>> GetAsync(Guid roleId, CancellationToken cancellationToken = default) => Task.FromResult(new List<string>());
     }
 
-    private sealed class PermissionTransaction(PermissionQueryStub query) : IAccessControlTransaction, IAccessControlWriteSession
+    private sealed class PermissionTransaction(PermissionQueryStub query) : IMenuTransaction, IRoleMenuTransaction, IPermissionTransaction, IAccessControlWriteSession
     {
-        public Task<Result> Execute(Func<IAccessControlWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default) => operation(this);
         public Task<Result> ExecutePermissions(Func<IPermissionWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default) => operation(this);
         public Task ReplaceRolePermissions(Guid roleId, List<string> codes, CancellationToken cancellationToken = default)
         {
@@ -134,7 +133,7 @@ public sealed class AuthorizationSnapshotTests
         public Task<List<int>> LoadRoleMenus(Guid roleId, CancellationToken cancellationToken = default) => Task.FromResult(new List<int>());
         public Task<bool> ApplyRoleChanges(Guid roleId, List<int> additions, List<int> removals, string userId, DateTime timestamp, CancellationToken cancellationToken = default) => Task.FromResult(true);
         public Task<Result> ExecuteMenus(Func<IMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<Result> ExecuteRoleMenus(Func<IRoleMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Result> ExecuteRoleMenus(Func<IRoleMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default) => operation(this);
         public Task<List<MenuState>> LoadMenus(CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<List<MenuStructure>> LoadMenuStructure(CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<MenuState?> LoadMenu(int id, CancellationToken cancellationToken = default) => throw new NotSupportedException();

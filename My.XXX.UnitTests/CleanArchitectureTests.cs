@@ -33,10 +33,10 @@ public sealed class CleanArchitectureTests
             // Null storage makes any accidental access fail this test.
             var results = new[]
             {
-                await new MenuCommandService(null!, authorization, TimeProvider.System).Remove(new() { 1 }),
+                await new MenuCommandService(null!,  TimeProvider.System).Remove(new() { 1 }),
                 await new PermissionAdministration(null!, null!, authorization).ReplaceAsync(Guid.NewGuid(), new() { PermissionCodes.MenuGet }),
                 await new RoleMenuAssignmentService(null!, authorization, TimeProvider.System).SetRoleMenus(Guid.NewGuid(), new() { 1 }, RoleMenuChange.Add),
-                await new RoleAccessAdministration(null!, authorization, TimeProvider.System).ReplaceAsync(Guid.NewGuid(), new() { 1 }, new() { PermissionCodes.MenuGet })
+                await new RoleAccessAdministration(null!, null!, authorization, TimeProvider.System).ReplaceAsync(Guid.NewGuid(), new() { 1 }, new() { PermissionCodes.MenuGet })
             };
             foreach (var result in results)
                 Assert.AreEqual(user == null ? "Authentication.Required" : "Authorization.Forbidden", ((BusinessFailure)result.Errors.Single()).Code);
@@ -47,7 +47,7 @@ public sealed class CleanArchitectureTests
     public async Task CombinedWriteRequiresBothPermissions()
     {
         var authorization = AuthorizationTestSupport.Create(new UserIdentity { UserId = "writer", RoleIds = new[] { Guid.NewGuid() } }, PermissionCodes.PermissionsWrite);
-        var result = await new RoleAccessAdministration(null!, authorization, TimeProvider.System)
+        var result = await new RoleAccessAdministration(null!, null!, authorization, TimeProvider.System)
             .ReplaceAsync(Guid.NewGuid(), new() { 1 }, new() { PermissionCodes.MenuGet });
         Assert.AreEqual("Authorization.Forbidden", ((BusinessFailure)result.Errors.Single()).Code);
         Assert.IsTrue((await authorization.RequireAnyAsync(default, PermissionCodes.PermissionsWrite)).IsSuccess);

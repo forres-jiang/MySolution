@@ -43,46 +43,54 @@ public sealed class TransactionTests
     {
         using var db = Database.Open();
         var before = await Revision(db);
-        var result = await new AccessControlTransaction(db).ExecuteMenus(async session =>
+        var result = await db.ExecuteMenus(async session =>
             Result.OkIf(await session.Insert(Menu(Guid.NewGuid().ToString())) == 1, "insert failed"));
         Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual(before, await Revision(db));
     }
 
     [TestMethod]
-    public async Task CombinedFailureRollsBackAllWritesAndRevision()
+    public async Task CombinedFailureLeavesCompletedWritesAndRevision()
     {
         using var db = Database.Open();
         var before = await Revision(db);
         var role = Guid.NewGuid();
         var name = Guid.NewGuid().ToString();
-        var result = await new AccessControlTransaction(db).Execute(async session =>
+        var menuResult = await db.ExecuteMenus(async session =>
         {
-            await session.Insert(Menu(name));
+            return Result.OkIf(await session.Insert(Menu(name)) == 1, "菜单写入失败");
+        });
+        Assert.IsTrue(menuResult.IsSuccess);
+        var result = await db.ExecutePermissions(async session =>
+        {
             await session.ReplaceRolePermissions(role, new() { "menu.get" });
             return Result.Fail("second operation rejected");
         });
         Assert.IsTrue(result.IsFailed);
-        Assert.AreEqual(0, await db.GetTable<Menus>().CountAsync(m => m.DisplayName == name));
-        Assert.AreEqual(0, await db.GetTable<RolePermission>().CountAsync(p => p.RoleId == role));
-        Assert.AreEqual(before, await Revision(db));
+        Assert.AreEqual(1, await db.GetTable<Menus>().CountAsync(m => m.DisplayName == name));
+        Assert.AreEqual(1, await db.GetTable<RolePermission>().CountAsync(p => p.RoleId == role));
+        Assert.AreEqual(before + 1, await Revision(db));
     }
 
     [TestMethod]
-    public async Task ExceptionRollsBackAndTransactionCanBeReused()
+    public async Task CallerCanRollBackAfterExceptionAndReuseWriteSessionProvider()
     {
         using var db = Database.Open();
-        var transaction = new AccessControlTransaction(db);
         var role = Guid.NewGuid();
         var before = await Revision(db);
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => transaction.ExecutePermissions(async session =>
+        await using (var callerTransaction = await db.BeginTransactionAsync())
         {
-            await session.ReplaceRolePermissions(role, new() { "menu.get" });
-            throw new InvalidOperationException("injected failure");
-        }));
+            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => db.ExecutePermissions(async session =>
+            {
+                await session.ReplaceRolePermissions(role, new() { "menu.get" });
+                throw new InvalidOperationException("模拟写入失败。");
+            }));
+            Assert.AreEqual(before + 1, await Revision(db));
+            await callerTransaction.RollbackAsync();
+        }
         Assert.AreEqual(before, await Revision(db));
         Assert.AreEqual(0, await db.GetTable<RolePermission>().CountAsync(p => p.RoleId == role));
-        Assert.IsTrue((await transaction.ExecutePermissions(async session =>
+        Assert.IsTrue((await db.ExecutePermissions(async session =>
         {
             await session.ReplaceRolePermissions(role, new() { "menu.edit" });
             return Result.Ok();
@@ -90,20 +98,20 @@ public sealed class TransactionTests
     }
 
     [TestMethod]
-    public async Task CancellationRollsBackEvenWhenCleanupTokenIsCancelled()
+    public async Task CancellationPropagatesAndLeavesCompletedWrites()
     {
         using var db = Database.Open();
         using var cancelled = new CancellationTokenSource();
         var role = Guid.NewGuid();
         var before = await Revision(db);
-        await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => new AccessControlTransaction(db).ExecutePermissions(async session =>
+        await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => db.ExecutePermissions(async session =>
         {
             await session.ReplaceRolePermissions(role, new() { "menu.get" });
             cancelled.Cancel();
             return Result.Ok();
         }, cancelled.Token));
-        Assert.AreEqual(before, await Revision(db));
-        Assert.AreEqual(0, await db.GetTable<RolePermission>().CountAsync(p => p.RoleId == role));
+        Assert.AreEqual(before + 1, await Revision(db));
+        Assert.AreEqual(1, await db.GetTable<RolePermission>().CountAsync(p => p.RoleId == role));
     }
 
     [TestMethod]
@@ -114,7 +122,7 @@ public sealed class TransactionTests
         using var permissionDb = Database.Open();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var menuTask = new AccessControlTransaction(menuDb).ExecuteMenus(async session =>
+        var menuTask = menuDb.ExecuteMenus(async session =>
         {
             await session.Insert(Menu(Guid.NewGuid().ToString()));
             entered.SetResult();
@@ -125,10 +133,10 @@ public sealed class TransactionTests
         {
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            var menuResult = await new AccessControlTransaction(secondMenuDb).ExecuteMenus(async session =>
+            var menuResult = await secondMenuDb.ExecuteMenus(async session =>
                 Result.OkIf(await session.Insert(Menu(Guid.NewGuid().ToString()), timeout.Token) == 1, "菜单写入失败"), timeout.Token);
             Assert.IsTrue(menuResult.IsSuccess);
-            var result = await new AccessControlTransaction(permissionDb).ExecutePermissions(async session =>
+            var result = await permissionDb.ExecutePermissions(async session =>
             {
                 await session.ReplaceRolePermissions(Guid.NewGuid(), new() { "menu.get" });
                 return Result.Ok();
@@ -147,7 +155,7 @@ public sealed class TransactionTests
     {
         using var db = Database.Open();
         IMenuWriteSession? captured = null;
-        await new AccessControlTransaction(db).ExecuteMenus(async session =>
+        await db.ExecuteMenus(async session =>
         {
             captured = session;
             await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>

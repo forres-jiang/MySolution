@@ -25,7 +25,7 @@ public sealed class MenuUseCaseTests
     public async Task PublicCommandEntryRejectsInvalidHierarchyInsideTransaction()
     {
         var storage = new Menus();
-        var service = new MenuCommandService(storage, AuthorizationTestSupport.Admin(), TimeProvider.System);
+        var service = new MenuCommandService(storage, TimeProvider.System);
         var result = await service.Update(new MenuModification { Id = 1, ParentId = 2 });
         Assert.IsTrue(storage.Entered);
         Assert.AreEqual("Menu.InvalidParent", ((BusinessFailure)result.Errors.Single()).Code);
@@ -41,7 +41,7 @@ public sealed class MenuUseCaseTests
     {
         var storage = new Menus();
         var clock = new FixedClock();
-        var service = new MenuCommandService(storage, AuthorizationTestSupport.Admin(), clock);
+        var service = new MenuCommandService(storage, clock);
         var result = await service.Update(new MenuModification { Id = 2, DisplayName = " updated " });
         Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual(1, storage.Writes);
@@ -73,7 +73,7 @@ public sealed class MenuUseCaseTests
     {
         var storage = new Menus();
         storage.Rows[1] = storage.Rows[1] with { Destination = new MenuDestination("/old", "old-view", "old-resource", "old-operation", "_blank") };
-        var service = new MenuCommandService(storage, AuthorizationTestSupport.Admin(), new FixedClock());
+        var service = new MenuCommandService(storage, new FixedClock());
         var result = await service.Update(new MenuModification { Id = 2, ControllerName = " new-resource ", ClearFields = new() { "url", "Component" } });
         Assert.IsTrue(result.IsSuccess);
         Assert.IsNotNull(storage.Written);
@@ -97,7 +97,7 @@ public sealed class MenuUseCaseTests
         storage.Rows.Add(original with { Id = 3, Number = 1 });
         storage.Rows.Add(original with { Id = 4, Number = 2 });
         var clock = new FixedClock();
-        var service = new MenuCommandService(storage, AuthorizationTestSupport.Admin(), clock);
+        var service = new MenuCommandService(storage, clock);
 
         Assert.IsTrue((await service.UpdateSort(new MenuReorderCommand(2, 0, 3))).IsSuccess);
         Assert.AreEqual(0, storage.Writes);
@@ -116,7 +116,7 @@ public sealed class MenuUseCaseTests
         public override DateTimeOffset GetUtcNow() => new(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
         public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.CreateCustomTimeZone("test-east", TimeSpan.FromHours(8), "test-east", "test-east");
     }
-    private sealed class Menus : IAccessControlTransaction, IMenuWriteSession, IMenuReadRepository
+    private sealed class Menus : IMenuTransaction, IRoleMenuTransaction, IPermissionTransaction, IMenuWriteSession, IMenuReadRepository
     {
         public List<MenuState> Rows = new() { new() { Id = 1, CreatedBy = "test", DisplayName = "root" }, new() { Id = 2, ParentId = 1, DisplayName = "child", CreatedBy = "test" } };
         public bool Entered;
@@ -128,7 +128,6 @@ public sealed class MenuUseCaseTests
             Entered = true;
             return await operation(this);
         }
-        public Task<Result> Execute(Func<IAccessControlWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<Result> ExecuteRoleMenus(Func<IRoleMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<Result> ExecutePermissions(Func<IPermissionWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public int FullReads;

@@ -11,58 +11,59 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace My.XXX.Persistence.Repositories;
+namespace My.XXX.Persistence;
 
-public sealed class AccessControlTransaction(DBContext db) : IAccessControlTransaction
+public partial class DBContext : IMenuTransaction, IRoleMenuTransaction, IPermissionTransaction
 {
     private readonly PersistenceMapper mapper = new();
     private bool writing;
 
-    public Task<Result> Execute(Func<IAccessControlWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(operation);
-        return ExecuteCore(session => operation(session), menus: true, permissions: true, cancellationToken);
-    }
-
     public Task<Result> ExecuteMenus(Func<IMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(operation);
-        return ExecuteCore(session => operation(session), menus: true, permissions: false, cancellationToken);
+        return ExecuteCore(session => operation(session), permissions: false, cancellationToken);
     }
 
     public Task<Result> ExecuteRoleMenus(Func<IRoleMenuWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(operation);
-        return ExecuteCore(session => operation(session), menus: true, permissions: false, cancellationToken);
+        return ExecuteCore(session => operation(session), permissions: false, cancellationToken);
     }
 
     public Task<Result> ExecutePermissions(Func<IPermissionWriteSession, Task<Result>> operation, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(operation);
-        return ExecuteCore(session => operation(session), menus: false, permissions: true, cancellationToken);
+        return ExecuteCore(session => operation(session), permissions: true, cancellationToken);
     }
 
-    private async Task<Result> ExecuteCore(Func<WriteSession, Task<Result>> operation, bool menus, bool permissions, CancellationToken cancellationToken)
+    private async Task<Result> ExecuteCore(Func<WriteSession, Task<Result>> operation, bool permissions, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(operation);
+        cancellationToken.ThrowIfCancellationRequested();
         if (writing)
         {
-            throw new InvalidOperationException("Nested menu transactions are not supported; compose operations within the existing session.");
+            throw new InvalidOperationException("访问控制写入会话不能嵌套，请在当前会话中组合操作。");
         }
 
         writing = true;
-        var session = new WriteSession(db, mapper, menus, permissions);
+        var session = new WriteSession(this, mapper, permissions);
         try
         {
-            return await AtomicWrite.ExecuteAsync(db, async () =>
+            if (permissions)
             {
-                if (permissions && await db.GetTable<PermissionRevision>().Where(r => r.Id == 1).Set(r => r.Version, r => r.Version + 1).UpdateAsync(cancellationToken) != 1)
+                var updatedRows = await this.GetTable<PermissionRevision>()
+                    .Where(revision => revision.Id == 1)
+                    .Set(revision => revision.Version, revision => revision.Version + 1)
+                    .UpdateAsync(cancellationToken);
+                if (updatedRows != 1)
                 {
                     throw new InvalidOperationException("The PermissionRevision row is missing; the database schema is not ready for permission writes.");
                 }
+            }
 
-                return await operation(session);
-            }, result => result.IsSuccess, cancellationToken);
+            var result = await operation(session);
+            cancellationToken.ThrowIfCancellationRequested();
+            return result;
         }
         finally
         {
@@ -71,15 +72,16 @@ public sealed class AccessControlTransaction(DBContext db) : IAccessControlTrans
         }
     }
 
-    private sealed class WriteSession(DBContext db, PersistenceMapper mapper, bool menus, bool permissions) : IAccessControlWriteSession
+    private sealed class WriteSession(DBContext db, PersistenceMapper mapper, bool permissions) : IAccessControlWriteSession
     {
         private bool active = true;
         public void Close() => active = false;
-        private void Check() { if (!active) throw new InvalidOperationException("The menu write session has ended."); }
-        private void CheckMenus()
+        private void Check()
         {
-            Check();
-            if (!menus) throw new InvalidOperationException("This transaction has no menu write capability.");
+            if (!active)
+            {
+                throw new InvalidOperationException("The menu write session has ended.");
+            }
         }
         private void CheckPermissions()
         {
@@ -93,28 +95,39 @@ public sealed class AccessControlTransaction(DBContext db) : IAccessControlTrans
             foreach (var code in codes)
                 await db.InsertAsync(new RolePermission { RoleId = roleId, Code = code }, token: cancellationToken);
         }
-        public async Task<List<MenuState>> LoadMenus(CancellationToken cancellationToken = default) { CheckMenus(); return mapper.ToMenuStates(await db.Menus.Where(m => !m.IsDeleted).ToListAsync(cancellationToken)); }
+        public async Task<List<MenuState>> LoadMenus(CancellationToken cancellationToken = default)
+        {
+            Check();
+            return mapper.ToMenuStates(await db.Menus.Where(m => !m.IsDeleted).ToListAsync(cancellationToken));
+        }
         public Task<List<MenuStructure>> LoadMenuStructure(CancellationToken cancellationToken = default)
         {
-            CheckMenus();
-            return db.Menus.Where(m => !m.IsDeleted)
-                .Select(m => new MenuStructure(m.Id, m.ParentId, m.IsAction)).ToListAsync(cancellationToken);
+            Check();
+            return db.Menus.Where(m => !m.IsDeleted).Select(m => new MenuStructure(m.Id, m.ParentId, m.IsAction)).ToListAsync(cancellationToken);
         }
         public async Task<MenuState?> LoadMenu(int id, CancellationToken cancellationToken = default)
         {
-            CheckMenus();
+            Check();
             return mapper.ToMenuState(await db.Menus.FirstOrDefaultAsync(m => m.Id == id && !m.IsDeleted, cancellationToken));
         }
-        public Task<List<int>> LoadMenuIds(CancellationToken cancellationToken = default) { CheckMenus(); return db.Menus.Where(m => !m.IsDeleted).Select(m => m.Id).ToListAsync(cancellationToken); }
+        public Task<List<int>> LoadMenuIds(CancellationToken cancellationToken = default)
+        {
+            Check();
+            return db.Menus.Where(m => !m.IsDeleted).Select(m => m.Id).ToListAsync(cancellationToken);
+        }
         public async Task<List<int>> LoadRoleMenus(Guid roleId, CancellationToken cancellationToken = default)
         {
-            CheckMenus();
+            Check();
             return await db.RoleMenu.Where(m => m.RoleId == roleId && !m.IsDeleted).Select(m => m.MenuId).ToListAsync(cancellationToken);
         }
-        public async Task<int> Insert(MenuState menu, CancellationToken cancellationToken = default) { CheckMenus(); return await db.InsertAsync(mapper.ToMenuEntity(menu)!, token: cancellationToken); }
+        public async Task<int> Insert(MenuState menu, CancellationToken cancellationToken = default)
+        {
+            Check();
+            return await db.InsertAsync(mapper.ToMenuEntity(menu)!, token: cancellationToken);
+        }
         public async Task<int> Update(MenuState menu, CancellationToken cancellationToken = default)
         {
-            CheckMenus();
+            Check();
             // 显式指定列可防止将来仅供应用程序使用的字段被意外持久化。
             return await db.Menus.Where(m => m.Id == menu.Id && !m.IsDeleted)
                 .Set(m => m.DisplayName, menu.DisplayName)
@@ -127,7 +140,7 @@ public sealed class AccessControlTransaction(DBContext db) : IAccessControlTrans
         }
         public async Task<int> Remove(List<int> ids, string userId, DateTime timestamp, CancellationToken cancellationToken = default)
         {
-            CheckMenus();
+            Check();
             await db.RoleMenu.Where(m => !m.IsDeleted && ids.Contains(m.MenuId)).Set(m => m.IsDeleted, true)
                 .Set(m => m.UpdatedBy, userId).Set(m => m.UpdatedAt, timestamp).UpdateAsync(cancellationToken);
             return await db.Menus.Where(m => !m.IsDeleted && ids.Contains(m.Id)).Set(m => m.IsDeleted, true)
@@ -135,7 +148,7 @@ public sealed class AccessControlTransaction(DBContext db) : IAccessControlTrans
         }
         public async Task<bool> ApplyRoleChanges(Guid roleId, List<int> additions, List<int> removals, string userId, DateTime timestamp, CancellationToken cancellationToken = default)
         {
-            CheckMenus();
+            Check();
             if (removals.Count > 0 && await db.RoleMenu.Where(m => m.RoleId == roleId && !m.IsDeleted && removals.Contains(m.MenuId))
                 .Set(m => m.IsDeleted, true).Set(m => m.UpdatedBy, userId).Set(m => m.UpdatedAt, timestamp).UpdateAsync(cancellationToken) != removals.Count) return false;
             foreach (var id in additions)

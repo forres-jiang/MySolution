@@ -26,7 +26,9 @@ public sealed class MenuController(MenuCommandService commands, MenuQueryService
     [HttpPost("add")]
     public async Task<ActionResult<APIResponse<bool>>> Add(CreateMenuRequest model)
     {
-        return (await commands.Add(Mapper.ToMenuCreation(model), HttpContext.RequestAborted)).ToHttpResult(HttpContext.TraceIdentifier);
+        var creation = Mapper.ToMenuCreation(model);
+        var result = await commands.Add(creation, HttpContext.RequestAborted);
+        return result.ToHttpResult(HttpContext.TraceIdentifier);
     }
 
     [HttpDelete("remove")]

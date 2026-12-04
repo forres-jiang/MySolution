@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 namespace My.XXX.Application.Menus;
 
 /// <summary>负责菜单命令的调用者授权与事务边界。</summary>
-public sealed class MenuCommandService(IMenuTransaction transaction, UseCaseAuthorization authorization, TimeProvider clock)
+public sealed class MenuCommandService(IMenuTransaction transaction, TimeProvider clock)
 {
     private readonly MenuMutations mutations = new(clock);
 

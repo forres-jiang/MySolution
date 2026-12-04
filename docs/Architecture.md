@@ -24,7 +24,7 @@ flowchart TD
 | 层 | 主要职责 | 代表代码 |
 | --- | --- | --- |
 | APIs | 路由、HTTP 请求与响应、认证授权适配、异常处理、配置与依赖装配 | `Program`、各控制器、`WireMapper`、`TokenAuthentication` |
-| Application | 编排业务流程、授权、事务边界、应用模型、存储与外部能力端口 | `MenuCommandService`、`MenuQueryService`、`UseCaseAuthorization`、`IAccessControlTransaction` |
+| Application | 编排业务流程、授权、事务边界、应用模型、存储与外部能力端口 | `MenuCommandService`、`MenuQueryService`、`UseCaseAuthorization`、`IMenuTransaction` |
 | Domain | 业务状态、输入与状态转换规则、稳定权限码、领域错误 | `MenuState`、`MenuHierarchy`、`MenuTransitions`、`PermissionCodes`、`DomainResult` |
 | Persistence | LINQ to DB 数据访问、数据库事务、持久化映射、迁移和结构检查 | `DBContext`、`AccessControlTransaction`、`AuthenticationStore`、`MigrationRunner` |
 | Infrastructure | Redis、加密和指标装饰器等技术能力 | `CachedPermissionStore`、`PermissionCache`、`AesEncryptionKey`、`MeasuredSessionService` |
@@ -109,7 +109,7 @@ sequenceDiagram
 
 ## 5. 事务与并发约束
 
-应用层按调用者分离 `IMenuTransaction`、`IRoleMenuTransaction`、`IPermissionTransaction`，分别供菜单、角色菜单和权限用例使用。组合用例使用继承这些能力的 `IAccessControlTransaction`。各端口在同一作用域共用一个 `AccessControlTransaction` 实例，保持一致的嵌套事务保护。回调获得的写会话只暴露对应操作需要的持久化原语，业务规则仍由应用层与领域层处理。
+应用层按调用者分离 `IMenuTransaction`、`IRoleMenuTransaction`、`IPermissionTransaction`，分别供菜单、角色菜单和权限用例使用。组合用例依次调用角色菜单和权限接口。三个接口共享当前作用域的数据库上下文，数据库事务由调用方管理。回调获得的写会话只暴露对应操作需要的持久化原语，业务规则仍由应用层与领域层处理。
 
 持久化实现使用 `AtomicWrite` 管理数据库事务：返回成功结果才提交，业务失败结果或异常都回滚；请求取消后仍使用不受取消影响的令牌执行回滚清理。
 

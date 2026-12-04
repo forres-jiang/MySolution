@@ -19,10 +19,18 @@ internal sealed class MenuMutations(TimeProvider clock)
     public async Task<Result> Add(IMenuWriteSession session, MenuCreation input, string userId, CancellationToken cancellationToken = default)
     {
         var validation = ValidateAdd(input);
-        if (validation.IsFailed) return validation;
+        if (validation.IsFailed)
+        {
+            return validation;
+        }
+
         if (!MenuHierarchy.CanPlace((await session.LoadMenuStructure(cancellationToken)), 0, input.ParentId, input.IsAction!.Value))
+        {
             return Result.Fail(MenuErrors.InvalidParent().ToError());
+        }
+
         var now = clock.GetUtcNow().UtcDateTime;
+
         var menu = new MenuState
         {
             DisplayName = input.DisplayName.Trim(),
@@ -33,12 +41,13 @@ internal sealed class MenuMutations(TimeProvider clock)
             Number = input.Number,
             ParentId = input.ParentId,
             IsDisplay = input.IsDisplay,
-            IsAction = input.IsAction.Value,
+            IsAction = false, //input.IsAction.Value,
             CreatedBy = userId,
             UpdatedBy = userId,
             CreatedAt = now,
             UpdatedAt = now
         };
+
         return Result.OkIf((await session.Insert(menu, cancellationToken)) == 1, MenuErrors.WriteFailed().ToError());
     }
 

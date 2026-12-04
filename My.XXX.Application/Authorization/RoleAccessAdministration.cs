@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 
 namespace My.XXX.Application.Authorization;
 
-/// <summary>在同一事务中替换菜单选择与权限码。</summary>
-public sealed class RoleAccessAdministration(IAccessControlTransaction transaction, UseCaseAuthorization authorization, TimeProvider clock)
+/// <summary>依次替换角色的菜单选择与权限码。</summary>
+public sealed class RoleAccessAdministration(IRoleMenuTransaction roleMenus, IPermissionTransaction rolePermissions, UseCaseAuthorization authorization, TimeProvider clock)
 {
     private readonly RoleMenuMutations menus = new(clock);
     private readonly PermissionMutations permissions = new();
@@ -26,16 +26,17 @@ public sealed class RoleAccessAdministration(IAccessControlTransaction transacti
         var validation = RoleMenuChanges.Validate(roleId, menuIds, RoleMenuChange.Replace).ToResult();
         if (validation.IsSuccess) validation = PermissionSelection.Validate(roleId, codes).ToResult();
         if (validation.IsFailed) return validation;
-        var result = await transaction.Execute(async session =>
+        var menuResult = await roleMenus.ExecuteRoleMenus(
+            session => menus.SetRoleMenus(session, roleId, menuIds, RoleMenuChange.Replace, access.Value.UserId, cancellationToken),
+            cancellationToken);
+        if (menuResult.IsFailed)
         {
-            var menuResult = await menus.SetRoleMenus(session, roleId, menuIds, RoleMenuChange.Replace,
-                access.Value.UserId, cancellationToken);
-            if (menuResult.IsFailed)
-            {
-                return menuResult;
-            }
-            return await permissions.ReplaceAsync(session, roleId, codes, cancellationToken);
-        }, cancellationToken);
+            return menuResult;
+        }
+
+        var result = await rolePermissions.ExecutePermissions(
+            session => permissions.ReplaceAsync(session, roleId, codes, cancellationToken),
+            cancellationToken);
         if (result.IsSuccess)
         {
             authorization.InvalidatePermissions();

@@ -18,12 +18,11 @@ public static class PersistenceRegistration
         services.AddScoped<IRolePermissionStore, RolePermissionStore>();
         services.AddScoped<IMenuReadRepository, MenuReadRepository>();
         services.AddScoped<IPermissionStore, PermissionStore>();
-        // 窄事务端口共用实例，避免同一作用域绕过嵌套事务保护。
-        services.AddScoped<AccessControlTransaction>();
-        services.AddScoped<IAccessControlTransaction>(provider => provider.GetRequiredService<AccessControlTransaction>());
-        services.AddScoped<IMenuTransaction>(provider => provider.GetRequiredService<AccessControlTransaction>());
-        services.AddScoped<IRoleMenuTransaction>(provider => provider.GetRequiredService<AccessControlTransaction>());
-        services.AddScoped<IPermissionTransaction>(provider => provider.GetRequiredService<AccessControlTransaction>());
+
+        // 各写入接口共享当前作用域的数据库上下文。
+        services.AddScoped<IMenuTransaction>(provider => provider.GetRequiredService<DBContext>());
+        services.AddScoped<IRoleMenuTransaction>(provider => provider.GetRequiredService<DBContext>());
+        services.AddScoped<IPermissionTransaction>(provider => provider.GetRequiredService<DBContext>());
         return services;
     }
     public static IServiceCollection AddPersistenceDatabases(this IServiceCollection services, string businessConnection,

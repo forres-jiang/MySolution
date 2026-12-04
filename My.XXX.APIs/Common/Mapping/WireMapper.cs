@@ -21,7 +21,6 @@ public sealed partial class WireMapper
         Email = view.Email ?? string.Empty,
         Roles = [.. view.Roles],
         RoleIds = [.. view.RoleIds],
-        // 旧契约：GetRoles 响应始终携带空 Menus 数组。
         Menus = []
     };
 

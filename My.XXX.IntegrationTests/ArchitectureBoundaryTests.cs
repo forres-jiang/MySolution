@@ -14,7 +14,7 @@ namespace My.XXX.IntegrationTests;
 [TestClass]
 public sealed class ArchitectureBoundaryTests
 {
-    private static readonly HashSet<Type> StoragePorts = typeof(IAccessControlTransaction).Assembly.GetTypes()
+    private static readonly HashSet<Type> StoragePorts = typeof(IMenuTransaction).Assembly.GetTypes()
         .Where(type => type.IsInterface && type.Namespace?.EndsWith(".Ports", StringComparison.Ordinal) == true &&
             (type.Name.EndsWith("Repository", StringComparison.Ordinal) || type.Name.EndsWith("Store", StringComparison.Ordinal) ||
              type.Name.EndsWith("Transaction", StringComparison.Ordinal) || type.Name.EndsWith("WriteSession", StringComparison.Ordinal)))
